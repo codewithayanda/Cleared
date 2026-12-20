@@ -17,8 +17,12 @@ public sealed class Customer : Entity
     // Private setter, not a constructor parameter. See InvoiceLineItem.UnitPrice.
     public DateTimeOffset CreatedAt { get; private set; }
 
+    //For archived customers, we keep the details but mark them as archived. This is to avoid
+    //losing historical data while still indicating that the customer is no longer active.
+    public bool IsArchived { get; private set; }
+
     private Customer(
-        Guid id, Guid tenantId, string name, string? vatNumber, string? email, string? address)
+        Guid id, Guid tenantId, string name, string? vatNumber, string? email, string? address, bool isArchived)
         : base(id)
     {
         TenantId = tenantId;
@@ -26,6 +30,7 @@ public sealed class Customer : Entity
         VatNumber = vatNumber;
         Email = email;
         Address = address;
+        IsArchived = isArchived;
     }
 
     public static Customer Create(
@@ -35,7 +40,8 @@ public sealed class Customer : Entity
         DateTimeOffset createdAt,
         string? vatNumber = null,
         string? email = null,
-        string? address = null)
+        string? address = null,
+        bool isArchived = false)
     {
         if (tenantId == Guid.Empty)
         {
@@ -49,7 +55,7 @@ public sealed class Customer : Entity
 
         RequireValidEmail(email);
 
-        return new Customer(id, tenantId, name, vatNumber, email, address)
+        return new Customer(id, tenantId, name, vatNumber, email, address, isArchived)
         {
             CreatedAt = createdAt,
         };
@@ -68,6 +74,25 @@ public sealed class Customer : Entity
         VatNumber = vatNumber;
         Email = email;
         Address = address;
+    }
+
+    public void Archive()
+    {
+        if(IsArchived)
+        {
+            throw new InvalidOperationException("Customer is already archived.");
+        }
+
+        IsArchived = true;
+    }
+
+    public void Restore()
+    {
+        if (!IsArchived)
+        {
+            throw new InvalidOperationException("Customer is not archived.");
+        }
+        IsArchived = false;
     }
 
     // No email is fine. A blank one is not: absent means null.

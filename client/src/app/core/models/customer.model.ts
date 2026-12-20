@@ -15,4 +15,5 @@ export interface Customer {
   vatNumber: string | null;
   email: string | null;
   address: string | null;
+  isArchived: boolean;
 }

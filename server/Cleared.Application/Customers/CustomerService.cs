@@ -48,4 +48,30 @@ public sealed class CustomerService(ICustomerRepository customerRepository, IUni
 
         return CustomerMapper.ToResponse(customer);
     }
+
+    public async Task<CustomerResponse?> ArchiveAsync(
+        Guid tenantId, Guid customerId, CancellationToken cancellationToken)
+    {
+        var customer = await customerRepository.GetByIdAsync(tenantId, customerId, cancellationToken);
+        if (customer is null)
+        {
+            return null;
+        }
+        customer.Archive();
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return CustomerMapper.ToResponse(customer);
+    }
+
+    public async Task<CustomerResponse?> RestoreAsync(
+        Guid tenantId, Guid customerId, CancellationToken cancellationToken)
+    {
+        var customer = await customerRepository.GetByIdAsync(tenantId, customerId, cancellationToken);
+        if (customer is null)
+        {
+            return null;
+        }
+        customer.Restore();
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return CustomerMapper.ToResponse(customer);
+    }
 }

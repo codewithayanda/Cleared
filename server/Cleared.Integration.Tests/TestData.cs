@@ -33,6 +33,22 @@ public static class TestData
         client.PostJsonAsync<CustomerResponse>(
             "api/v1/customers", new CreateCustomerRequest(name, null, "ap@example.test", "1 Main Road, Cape Town"));
 
+    // Setup calls fail with the response body, not just a status code.
+    public static async Task<T> PutJsonAsync<T>(this HttpClient client, string url, object? body = null)
+    {
+        using var response = body is null
+            ? await client.PutAsync(url, null)
+            : await client.PutAsJsonAsync(url, body, ApiJson.Options);
+        var text = await response.Content.ReadAsStringAsync();
+
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new InvalidOperationException($"PUT {url} returned {(int)response.StatusCode}: {text}");
+        }
+
+        return JsonSerializer.Deserialize<T>(text, ApiJson.Options)!;
+    }
+
     public static async Task<InvoiceResponse> CreateIssuedInvoiceAsync(
         this HttpClient client, Guid customerId, IssueInvoiceRequest? issue = null)
     {

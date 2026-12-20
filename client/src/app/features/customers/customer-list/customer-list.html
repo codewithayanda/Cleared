@@ -1,4 +1,4 @@
-<div class="mb-6 flex items-center justify-between">
+<div class="mb-6 flex flex-wrap items-center justify-between gap-3">
   <div>
     <h1 class="text-2xl font-medium text-steel-900">Customers</h1>
     <p class="mt-1 text-sm text-steel-500">The people and businesses you invoice.</p>
@@ -11,12 +11,65 @@
   </a>
 </div>
 
+<div class="mb-4 flex gap-6 border-b border-steel-200" role="tablist" aria-label="Customer status">
+  <button
+    type="button"
+    role="tab"
+    [attr.aria-selected]="!showingArchived()"
+    (click)="showingArchived.set(false)"
+    class="-mb-px cursor-pointer border-b-2 border-transparent pb-3 text-sm text-steel-500 hover:text-steel-900 aria-selected:border-gold-500 aria-selected:font-medium aria-selected:text-steel-900"
+  >
+    Active
+    @if (!loading() && !loadError()) {
+      <span class="ml-1 text-steel-400 tabular-nums">{{ activeCount() }}</span>
+    }
+  </button>
+  <button
+    type="button"
+    role="tab"
+    [attr.aria-selected]="showingArchived()"
+    (click)="showingArchived.set(true)"
+    class="-mb-px cursor-pointer border-b-2 border-transparent pb-3 text-sm text-steel-500 hover:text-steel-900 aria-selected:border-gold-500 aria-selected:font-medium aria-selected:text-steel-900"
+  >
+    Archived
+    @if (!loading() && !loadError()) {
+      <span class="ml-1 text-steel-400 tabular-nums">{{ archivedCount() }}</span>
+    }
+  </button>
+</div>
+
 @if (loading()) {
   <p class="text-sm text-steel-500">Loading…</p>
-} @else if (customers().length === 0) {
+} @else if (loadError()) {
+  <div
+    role="alert"
+    class="flex flex-col items-center rounded-lg border border-steel-200 bg-white px-6 py-10 text-center shadow-sm"
+  >
+    <p class="font-medium text-steel-900">We could not load your customers</p>
+    <p class="mt-1 text-sm text-steel-500">
+      Your customers are safe. This is usually your connection.
+    </p>
+    <button
+      type="button"
+      (click)="load()"
+      class="mt-4 inline-flex h-8 cursor-pointer items-center rounded-md border border-steel-200 bg-white px-3 text-xs font-medium text-steel-700 shadow-sm hover:bg-steel-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-700"
+    >
+      Try again
+    </button>
+  </div>
+} @else if (visibleCustomers().length === 0 && showingArchived()) {
   <app-empty-state
-    title="No customers yet"
-    description="Add your first customer to start creating invoices for them."
+    title="No archived customers"
+    description="Archived customers appear here so you can restore them later."
+  />
+} @else if (visibleCustomers().length === 0) {
+  <app-empty-state
+    [title]="hasCustomers() ? 'No active customers' : 'No customers yet'"
+    [description]="
+      hasCustomers()
+        ? 'Add a customer or restore one from the Archived view.'
+        : 'Add your first customer to start creating invoices for them.'
+    "
   >
     <a
       routerLink="/customers/new"
@@ -26,7 +79,7 @@
     </a>
   </app-empty-state>
 } @else {
-  <div class="overflow-hidden rounded-lg border border-steel-200 bg-white shadow-sm">
+  <div class="overflow-x-auto rounded-lg border border-steel-200 bg-white shadow-sm">
     <table class="min-w-full divide-y divide-steel-100">
       <thead class="bg-steel-50">
         <tr>
@@ -54,18 +107,53 @@
         </tr>
       </thead>
       <tbody class="divide-y divide-steel-100">
-        @for (customer of customers(); track customer.id) {
+        @for (customer of visibleCustomers(); track customer.id) {
           <tr>
             <td class="px-4 py-3 text-sm font-medium text-steel-900">{{ customer.name }}</td>
             <td class="px-4 py-3 text-sm text-steel-600">{{ customer.email || '—' }}</td>
             <td class="px-4 py-3 text-sm text-steel-600">{{ customer.vatNumber || '—' }}</td>
             <td class="px-4 py-3 text-sm text-steel-600">{{ customer.address || '—' }}</td>
             <td class="px-4 py-3 text-right text-sm">
-              <a
-                [routerLink]="['/customers', customer.id, 'edit']"
-                class="font-medium text-gold-600 hover:text-gold-700"
-                >Edit<span class="sr-only"> {{ customer.name }}</span></a
-              >
+              <div class="flex items-center justify-end gap-4 whitespace-nowrap">
+                <a
+                  [routerLink]="['/customers', customer.id, 'edit']"
+                  class="font-medium text-gold-700 hover:underline"
+                  >Edit<span class="sr-only"> {{ customer.name }}</span></a
+                >
+                <button
+                  type="button"
+                  [disabled]="savingId() !== null"
+                  [attr.aria-busy]="savingId() === customer.id"
+                  (click)="changeArchiveStatus(customer)"
+                  class="inline-flex h-8 cursor-pointer items-center justify-center gap-2 rounded-md border border-steel-200 bg-white px-3 text-xs font-medium text-steel-700 shadow-sm transition-colors hover:bg-steel-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-700 disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  @if (savingId() === customer.id) {
+                    <svg
+                      class="size-4 animate-spin"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      aria-hidden="true"
+                    >
+                      <circle
+                        cx="12"
+                        cy="12"
+                        r="9"
+                        stroke="currentColor"
+                        stroke-opacity="0.25"
+                        stroke-width="3"
+                      />
+                      <path
+                        d="M21 12a9 9 0 0 0-9-9"
+                        stroke="currentColor"
+                        stroke-width="3"
+                        stroke-linecap="round"
+                      />
+                    </svg>
+                  }
+                  {{ customer.isArchived ? 'Restore' : 'Archive'
+                  }}<span class="sr-only"> {{ customer.name }}</span>
+                </button>
+              </div>
             </td>
           </tr>
         }

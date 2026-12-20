@@ -32,4 +32,12 @@ export class CustomerService {
   update(id: string, request: UpdateCustomerRequest): Observable<Customer> {
     return this.http.put<Customer>(`${this.baseUrl}/${id}`, request);
   }
+
+  archive(id: string): Observable<Customer> {
+    return this.http.put<Customer>(`${this.baseUrl}/${id}/archive`, null);
+  }
+
+  restore(id: string): Observable<Customer> {
+    return this.http.put<Customer>(`${this.baseUrl}/${id}/restore`, null);
+  }
 }

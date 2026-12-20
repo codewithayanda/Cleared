@@ -4,40 +4,40 @@ namespace Cleared.Domain.Tests.Tenancy;
 
 public class CustomerTests
 {
-    private static readonly DateTimeOffset Now = new(2026, 8, 28, 10, 0, 0, TimeSpan.Zero);
-    private static readonly Guid TenantId = Guid.NewGuid();
+    private static readonly DateTimeOffset _now = new(2026, 8, 28, 10, 0, 0, TimeSpan.Zero);
+    private static readonly Guid _tenantId = Guid.NewGuid();
 
     [Fact]
     public void Create_EmptyTenantId_Throws()
     {
-        Assert.Throws<ArgumentException>(() => Customer.Create(Guid.NewGuid(), Guid.Empty, "Jane Doe", Now));
+        Assert.Throws<ArgumentException>(() => Customer.Create(Guid.NewGuid(), Guid.Empty, "Jane Doe", _now));
     }
 
     [Fact]
     public void Create_BlankName_Throws()
     {
-        Assert.Throws<ArgumentException>(() => Customer.Create(Guid.NewGuid(), TenantId, " ", Now));
+        Assert.Throws<ArgumentException>(() => Customer.Create(Guid.NewGuid(), _tenantId, " ", _now));
     }
 
     [Fact]
     public void Create_ValidInput_SetsAllFields()
     {
         var customer = Customer.Create(
-            Guid.NewGuid(), TenantId, "Jane Doe", Now,
+            Guid.NewGuid(), _tenantId, "Jane Doe", _now,
             vatNumber: "4123456789", email: "jane@example.co.za", address: "1 Main Road, Cape Town");
 
-        Assert.Equal(TenantId, customer.TenantId);
+        Assert.Equal(_tenantId, customer.TenantId);
         Assert.Equal("Jane Doe", customer.Name);
         Assert.Equal("4123456789", customer.VatNumber);
         Assert.Equal("jane@example.co.za", customer.Email);
         Assert.Equal("1 Main Road, Cape Town", customer.Address);
-        Assert.Equal(Now, customer.CreatedAt);
+        Assert.Equal(_now, customer.CreatedAt);
     }
 
     [Fact]
     public void Create_NoAddress_LeavesAddressNull()
     {
-        var customer = Customer.Create(Guid.NewGuid(), TenantId, "Jane Doe", Now);
+        var customer = Customer.Create(Guid.NewGuid(), _tenantId, "Jane Doe", _now);
 
         Assert.Null(customer.Address);
     }
@@ -45,7 +45,7 @@ public class CustomerTests
     [Fact]
     public void Create_NoEmail_LeavesEmailNull()
     {
-        var customer = Customer.Create(Guid.NewGuid(), TenantId, "Jane Doe", Now);
+        var customer = Customer.Create(Guid.NewGuid(), _tenantId, "Jane Doe", _now);
 
         Assert.Null(customer.Email);
     }
@@ -57,14 +57,14 @@ public class CustomerTests
     [InlineData(" jane@example.co.za")]
     public void Create_InvalidEmail_Throws(string email)
     {
-        Assert.Throws<ArgumentException>(() => Customer.Create(Guid.NewGuid(), TenantId, "Jane Doe", Now, email: email));
+        Assert.Throws<ArgumentException>(() => Customer.Create(Guid.NewGuid(), _tenantId, "Jane Doe", _now, email: email));
     }
 
     [Fact]
     public void UpdateDetails_InvalidEmail_ThrowsAndChangesNothing()
     {
         var customer = Customer.Create(
-            Guid.NewGuid(), TenantId, "Jane Doe", Now, email: "jane@example.co.za", address: "1 Main Road");
+            Guid.NewGuid(), _tenantId, "Jane Doe", _now, email: "jane@example.co.za", address: "1 Main Road");
 
         Assert.Throws<ArgumentException>(() => customer.UpdateDetails("Jane Smith", email: "not-an-email"));
 
@@ -76,7 +76,7 @@ public class CustomerTests
     [Fact]
     public void UpdateDetails_NoEmail_ClearsTheEmail()
     {
-        var customer = Customer.Create(Guid.NewGuid(), TenantId, "Jane Doe", Now, email: "jane@example.co.za");
+        var customer = Customer.Create(Guid.NewGuid(), _tenantId, "Jane Doe", _now, email: "jane@example.co.za");
 
         customer.UpdateDetails("Jane Doe");
 
@@ -86,7 +86,7 @@ public class CustomerTests
     [Fact]
     public void UpdateDetails_BlankName_Throws()
     {
-        var customer = Customer.Create(Guid.NewGuid(), TenantId, "Jane Doe", Now);
+        var customer = Customer.Create(Guid.NewGuid(), _tenantId, "Jane Doe", _now);
 
         Assert.Throws<ArgumentException>(() => customer.UpdateDetails(""));
     }
@@ -94,7 +94,7 @@ public class CustomerTests
     [Fact]
     public void UpdateDetails_ValidInput_UpdatesFields()
     {
-        var customer = Customer.Create(Guid.NewGuid(), TenantId, "Jane Doe", Now);
+        var customer = Customer.Create(Guid.NewGuid(), _tenantId, "Jane Doe", _now);
 
         customer.UpdateDetails(
             "Jane Smith", email: "jane.smith@example.co.za", address: "2 Main Road, Cape Town");
@@ -103,5 +103,43 @@ public class CustomerTests
         Assert.Equal("jane.smith@example.co.za", customer.Email);
         Assert.Equal("2 Main Road, Cape Town", customer.Address);
         Assert.Null(customer.VatNumber);
+    }
+
+    [Fact]
+    public void Archive_NotArchived_SetsIsArchived()
+    {
+        var customer = Customer.Create(Guid.NewGuid(), _tenantId, "Jane Doe", _now);
+
+        customer.Archive();
+
+        Assert.True(customer.IsArchived);
+    }
+
+    [Fact]
+    public void Archive_AlreadyArchived_Throws()
+    {
+        var customer = Customer.Create(Guid.NewGuid(), _tenantId, "Jane Doe", _now);
+        customer.Archive();
+
+        Assert.Throws<InvalidOperationException>(() => customer.Archive());
+    }
+
+    [Fact]
+    public void Restore_Archived_ClearsIsArchived()
+    {
+        var customer = Customer.Create(Guid.NewGuid(), _tenantId, "Jane Doe", _now);
+        customer.Archive();
+
+        customer.Restore();
+
+        Assert.False(customer.IsArchived);
+    }
+
+    [Fact]
+    public void Restore_NotArchived_Throws()
+    {
+        var customer = Customer.Create(Guid.NewGuid(), _tenantId, "Jane Doe", _now);
+
+        Assert.Throws<InvalidOperationException>(() => customer.Restore());
     }
 }

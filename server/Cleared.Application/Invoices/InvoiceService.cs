@@ -231,7 +231,8 @@ public sealed class InvoiceService(
         if (invoice.IssuedTo is { } issuedTo)
         {
             return new CustomerResponse(
-                invoice.CustomerId, invoice.TenantId, issuedTo.Name, issuedTo.VatNumber, null, issuedTo.Address);
+                invoice.CustomerId, invoice.TenantId, issuedTo.Name, issuedTo.VatNumber, null, issuedTo.Address,
+                IsArchived: false);
         }
 
         var customer = await customerRepository.GetByIdAsync(invoice.TenantId, invoice.CustomerId, cancellationToken)

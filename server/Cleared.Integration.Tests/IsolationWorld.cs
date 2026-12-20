@@ -13,6 +13,7 @@ public sealed class IsolationWorld
     public required TestTenant Owner { get; init; }
     public required TestTenant Intruder { get; init; }
     public required CustomerResponse Customer { get; init; }
+    public required CustomerResponse ArchivedCustomer { get; init; }
     public required InvoiceResponse DraftInvoice { get; init; }
     public required InvoiceResponse IssuedInvoice { get; init; }
     public required PaymentResponse Payment { get; init; }
@@ -24,6 +25,8 @@ public sealed class IsolationWorld
         Owner.TenantId.ToString(),
         Customer.Id.ToString(),
         Customer.Name,
+        ArchivedCustomer.Id.ToString(),
+        ArchivedCustomer.Name,
         DraftInvoice.Id.ToString(),
         IssuedInvoice.Id.ToString(),
         IssuedInvoice.Lines[0].Id.ToString(),
@@ -37,6 +40,8 @@ public sealed class IsolationWorld
         var intruder = await factory.CreateTenantAsync();
 
         var customer = await owner.Client.CreateCustomerAsync("Acme Holdings (Owner)");
+        var archivedCustomer = await owner.Client.CreateCustomerAsync("Acme Legacy (Owner)");
+        await owner.Client.PutJsonAsync<CustomerResponse>($"api/v1/customers/{archivedCustomer.Id}/archive");
         var draft = await owner.Client.PostJsonAsync<InvoiceResponse>(
             "api/v1/invoices", TestData.NewInvoice(customer.Id));
         var issued = await owner.Client.CreateIssuedInvoiceAsync(customer.Id);
@@ -51,6 +56,7 @@ public sealed class IsolationWorld
             Owner = owner,
             Intruder = intruder,
             Customer = customer,
+            ArchivedCustomer = archivedCustomer,
             DraftInvoice = draft,
             IssuedInvoice = issued,
             Payment = payment,
