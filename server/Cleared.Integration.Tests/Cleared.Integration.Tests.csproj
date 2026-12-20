@@ -1,8 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <PropertyGroup>
-    <RunSettingsFilePath>C:\Practice\Cleared\server\Cleared.Integration.Tests\bin\Debug\net10.0\fine-code-coverage\coverage-tool-output\Cleared.Integration.Tests-fcc-mscodecoverage-generated.runsettings</RunSettingsFilePath>
-  </PropertyGroup>
+  <PropertyGroup />
 
   <ItemGroup>
     <PackageReference Include="coverlet.collector" />
