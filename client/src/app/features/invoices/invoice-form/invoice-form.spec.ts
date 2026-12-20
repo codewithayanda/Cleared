@@ -17,6 +17,7 @@ const BETA: Customer = {
   vatNumber: null,
   email: null,
   address: null,
+  isArchived: false,
 };
 const GAMMA: Customer = { ...BETA, id: 'c2', name: 'Gamma Ltd' };
 

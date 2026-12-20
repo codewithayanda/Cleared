@@ -29,6 +29,25 @@
   --color-status-cancelled: #8a8f98;
 
   --font-sans: 'Segoe UI', ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  --animate-rise: rise 160ms ease-out;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+}
+
+/* The bar on a toast that runs down from right to left as its time runs out. */
+@keyframes toast-timer {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
 }
 
 html,

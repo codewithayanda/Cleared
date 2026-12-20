@@ -44,7 +44,8 @@ public class CustomerEditTests(ClearedApiFactory factory)
         var changed = await response.Content.ReadFromJsonAsync<CustomerResponse>(ApiJson.Options);
 
         var expected = new CustomerResponse(
-            created.Id, owner.TenantId, "Gamma Ltd", "4111111111", "accounts@gamma.test", "9 High Street, Durban");
+            created.Id, owner.TenantId, "Gamma Ltd", "4111111111", "accounts@gamma.test", "9 High Street, Durban",
+            IsArchived: false);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(expected, changed);
         Assert.Equal(expected, await owner.Client.GetFromJsonAsync<CustomerResponse>(

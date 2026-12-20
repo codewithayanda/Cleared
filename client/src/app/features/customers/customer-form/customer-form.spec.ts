@@ -94,6 +94,7 @@ describe('CustomerForm changing a customer', () => {
     vatNumber: '4987654321',
     email: 'ap@beta.test',
     address: '1 Main Road',
+    isArchived: false,
   };
 
   let asked: string[];

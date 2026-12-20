@@ -53,4 +53,22 @@ public sealed class CustomersController(
 
         return customer is null ? NotFound() : Ok(customer);
     }
+
+    [HttpPut("{id:guid}/archive")]
+    public async Task<ActionResult<CustomerResponse>> Archive(
+        Guid id, CancellationToken cancellationToken)
+    {
+        var customer = await customerService.ArchiveAsync(tenantContext.TenantId, id, cancellationToken);
+
+        return customer is null ? NotFound() : Ok(customer);
+    }
+
+    [HttpPut("{id:guid}/restore")]
+    public async Task<ActionResult<CustomerResponse>> Restore(
+        Guid id, CancellationToken cancellationToken)
+    {
+        var customer = await customerService.RestoreAsync(tenantContext.TenantId, id, cancellationToken);
+
+        return customer is null ? NotFound() : Ok(customer);
+    }
 }

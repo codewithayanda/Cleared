@@ -3,11 +3,12 @@ import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '@core/services/auth.service';
 import { IdleService } from '@core/services/idle.service';
 import { IdleWarning } from '../idle-warning/idle-warning';
+import { Toasts } from '../toasts/toasts';
 import { VerifyEmailBanner } from '../verify-email-banner/verify-email-banner';
 
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, VerifyEmailBanner, IdleWarning],
+  imports: [RouterOutlet, RouterLink, RouterLinkActive, VerifyEmailBanner, IdleWarning, Toasts],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './shell.html',
 })
