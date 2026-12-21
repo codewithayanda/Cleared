@@ -29,7 +29,6 @@ export class CustomerService {
     });
   }
 
-  // A PUT, so doing it twice has the effect of doing it once and it needs no Idempotency-Key.
   update(id: string, request: UpdateCustomerRequest): Observable<Customer> {
     return this.http.put<Customer>(`${this.baseUrl}/${id}`, request);
   }

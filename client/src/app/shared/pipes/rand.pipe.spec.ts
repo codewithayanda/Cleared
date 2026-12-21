@@ -14,6 +14,6 @@ describe('RandPipe', () => {
   });
 
   it('shows a dash when there is no amount', () => {
-    expect(rand.transform(null)).toBe('—');
+    expect(rand.transform(null)).toBe('-');
   });
 });

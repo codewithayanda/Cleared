@@ -6,7 +6,7 @@ import { Pipe, PipeTransform } from '@angular/core';
 export class RandPipe implements PipeTransform {
   transform(amount: string | null | undefined): string {
     if (!amount) {
-      return '—';
+      return '-';
     }
 
     const negative = amount.startsWith('-');
