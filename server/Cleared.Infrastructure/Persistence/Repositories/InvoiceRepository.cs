@@ -23,4 +23,12 @@ public sealed class InvoiceRepository(ClearedDbContext dbContext) : IInvoiceRepo
             .OrderByDescending(i => i.CreatedAt)
             .ThenByDescending(i => i.Id)
             .ToListAsync(cancellationToken);
+
+    public async Task<List<Invoice>> GetAllCustomerInvoicesByIdAsync(Guid tenantId, Guid customerId, CancellationToken cancellationToken) =>
+        await dbContext.Invoices
+            .Include(i => i.Lines)
+            .Where(i => i.TenantId == tenantId && i.CustomerId == customerId)
+            .OrderByDescending(i => i.CreatedAt)
+            .ThenByDescending(i => i.Id)
+            .ToListAsync(cancellationToken);
 }

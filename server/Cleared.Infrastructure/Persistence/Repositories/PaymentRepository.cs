@@ -22,4 +22,13 @@ public sealed class PaymentRepository(ClearedDbContext dbContext) : IPaymentRepo
         await dbContext.Payments
             .Where(p => p.TenantId == tenantId)
             .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<Payment>> ListByCustomerIdAsync(
+        Guid tenantId, Guid customerId, CancellationToken cancellationToken) =>
+        await dbContext.Payments
+            .Where(p => p.TenantId == tenantId
+                && dbContext.Invoices
+                    .Any(i => i.Id == p.InvoiceId && i.TenantId == tenantId && i.CustomerId == customerId))
+            .OrderByDescending(p => p.ReceivedAt)
+            .ToListAsync(cancellationToken);
 }

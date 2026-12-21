@@ -1,0 +1,367 @@
+<a
+  routerLink="/customers"
+  class="mb-4 inline-flex items-center gap-1 text-sm font-medium text-steel-500 hover:text-steel-900"
+>
+  <span aria-hidden="true">←</span> Back to customers
+</a>
+
+@if (loading()) {
+  <div aria-busy="true">
+    <p role="status" class="sr-only">Loading customer</p>
+    <div class="flex animate-pulse items-center gap-4 motion-reduce:animate-none">
+      <div class="size-14 rounded-full bg-steel-200"></div>
+      <div class="space-y-2">
+        <div class="h-6 w-64 rounded bg-steel-200"></div>
+        <div class="h-4 w-48 rounded bg-steel-100"></div>
+      </div>
+    </div>
+    <div
+      class="mt-6 grid animate-pulse grid-cols-2 gap-4 motion-reduce:animate-none lg:grid-cols-4"
+    >
+      @for (card of [1, 2, 3, 4]; track card) {
+        <div class="h-28 rounded-xl border border-steel-200 bg-white"></div>
+      }
+    </div>
+    <div
+      class="mt-6 h-64 animate-pulse rounded-xl border border-steel-200 bg-white motion-reduce:animate-none"
+    ></div>
+  </div>
+} @else if (notFound()) {
+  <div
+    role="alert"
+    class="flex flex-col items-center rounded-lg border border-steel-200 bg-white px-6 py-16 text-center shadow-sm"
+  >
+    <p class="font-medium text-steel-900">Customer not found</p>
+    <p class="mt-1 text-sm text-steel-500">
+      They may have been removed, or the link is not quite right.
+    </p>
+    <a
+      routerLink="/customers"
+      class="mt-4 inline-flex h-8 items-center rounded-md border border-steel-200 bg-white px-3 text-xs font-medium text-steel-700 shadow-sm hover:bg-steel-50"
+    >
+      See all customers
+    </a>
+  </div>
+} @else if (loadError()) {
+  <div
+    role="alert"
+    class="flex flex-col items-center rounded-lg border border-steel-200 bg-white px-6 py-16 text-center shadow-sm"
+  >
+    <p class="font-medium text-steel-900">We could not load this customer</p>
+    <p class="mt-1 text-sm text-steel-500">
+      Their details are safe. This is usually your connection.
+    </p>
+    <button
+      type="button"
+      (click)="load()"
+      class="mt-4 inline-flex h-8 cursor-pointer items-center rounded-md border border-steel-200 bg-white px-3 text-xs font-medium text-steel-700 shadow-sm hover:bg-steel-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-700"
+    >
+      Try again
+    </button>
+  </div>
+} @else if (details(); as customer) {
+  <!-- 1. Header -->
+  <div class="flex flex-wrap items-start justify-between gap-4">
+    <div class="flex min-w-0 items-center gap-4">
+      <div
+        aria-hidden="true"
+        class="flex size-14 shrink-0 items-center justify-center rounded-full bg-steel-200 text-lg font-semibold text-steel-700"
+      >
+        {{ initials() }}
+      </div>
+      <div class="min-w-0">
+        <div class="flex flex-wrap items-center gap-2">
+          <h1 class="truncate text-2xl font-semibold text-steel-900">{{ customer.name }}</h1>
+          @if (customer.vatNumber) {
+            <span
+              class="rounded-full bg-steel-100 px-2 py-0.5 text-[11px] font-medium text-steel-700"
+            >
+              VAT vendor
+            </span>
+          } @else {
+            <span class="text-[11px] text-steel-400">Not registered for VAT</span>
+          }
+          @if (customer.isArchived) {
+            <span
+              class="rounded-full bg-gold-100 px-2 py-0.5 text-[11px] font-medium text-gold-700"
+            >
+              Archived
+            </span>
+          }
+        </div>
+        <p class="mt-1 text-sm text-steel-500">
+          @if (customer.email) {
+            <a [href]="'mailto:' + customer.email" class="hover:text-gold-700 hover:underline">
+              {{ customer.email }}
+            </a>
+          } @else {
+            No email on file
+          }
+        </p>
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center gap-2">
+      <a
+        [routerLink]="['/customers', customer.id, 'edit']"
+        class="inline-flex h-10 items-center rounded-md border border-steel-200 bg-white px-4 text-sm font-medium text-steel-700 shadow-sm transition-colors hover:bg-steel-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-700"
+      >
+        Edit
+      </a>
+      <button
+        type="button"
+        [disabled]="saving()"
+        [attr.aria-busy]="saving()"
+        (click)="changeArchiveStatus()"
+        class="inline-flex h-10 cursor-pointer items-center gap-2 rounded-md border border-steel-200 bg-white px-4 text-sm font-medium text-steel-700 shadow-sm transition-colors hover:bg-steel-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-700 disabled:cursor-not-allowed disabled:opacity-60"
+      >
+        @if (saving()) {
+          <svg class="size-4 animate-spin" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle
+              cx="12"
+              cy="12"
+              r="9"
+              stroke="currentColor"
+              stroke-opacity="0.25"
+              stroke-width="3"
+            />
+            <path
+              d="M21 12a9 9 0 0 0-9-9"
+              stroke="currentColor"
+              stroke-width="3"
+              stroke-linecap="round"
+            />
+          </svg>
+        }
+        {{ customer.isArchived ? 'Restore' : 'Archive' }}
+      </button>
+      @if (!customer.isArchived) {
+        <a
+          routerLink="/invoices/new"
+          class="inline-flex h-10 items-center rounded-md bg-gold-700 px-4 text-sm font-medium text-white shadow-sm transition-colors hover:bg-gold-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-700"
+        >
+          New invoice
+        </a>
+      }
+    </div>
+  </div>
+
+  @if (customer.isArchived) {
+    <p class="mt-4 rounded-md bg-gold-100 px-3 py-2 text-sm text-gold-700">
+      This customer is archived. They are hidden from new invoices, and every invoice below is kept.
+      Restore them to invoice them again.
+    </p>
+  }
+
+  <!-- 2. Four numbers -->
+  <dl class="mt-6 grid grid-cols-2 gap-4 lg:grid-cols-4">
+    <div class="rounded-xl border border-steel-200 bg-white p-5 shadow-sm">
+      <dt class="text-xs font-medium uppercase tracking-wide text-steel-500">Owes you now</dt>
+      <dd class="mt-2 text-2xl font-semibold text-steel-900 tabular-nums">
+        {{ customer.amountOwed | rand }}
+      </dd>
+      <dd class="mt-1 text-xs text-steel-500">
+        @if (unpaid().length === 0) {
+          Nothing owed
+        } @else {
+          {{ unpaid().length }} {{ unpaid().length === 1 ? 'invoice' : 'invoices' }}
+          @if (nextDue(); as due) {
+            · next due {{ due | date: 'd MMM' : 'UTC' }}
+          }
+        }
+      </dd>
+    </div>
+
+    <div class="rounded-xl border border-steel-200 bg-white p-5 shadow-sm">
+      <dt class="text-xs font-medium uppercase tracking-wide text-steel-500">Overdue</dt>
+      <dd
+        class="mt-2 text-2xl font-semibold tabular-nums"
+        [class]="isMoreThanZero(customer.overdueAmount) ? 'text-status-overdue' : 'text-steel-900'"
+      >
+        {{ customer.overdueAmount | rand }}
+      </dd>
+      <dd class="mt-1 text-xs text-steel-500">
+        @if (overdueCount() === 0) {
+          Nothing late
+        } @else {
+          {{ overdueCount() }} {{ overdueCount() === 1 ? 'invoice' : 'invoices' }} late
+        }
+      </dd>
+    </div>
+
+    <div class="rounded-xl border border-steel-200 bg-white p-5 shadow-sm">
+      <dt class="text-xs font-medium uppercase tracking-wide text-steel-500">
+        Paid in the last 12 months
+      </dt>
+      <dd class="mt-2 text-2xl font-semibold text-steel-900 tabular-nums">
+        {{ customer.paidInLastTwelveMonths | rand }}
+      </dd>
+    </div>
+
+    <div class="rounded-xl border border-steel-200 bg-white p-5 shadow-sm">
+      <dt class="text-xs font-medium uppercase tracking-wide text-steel-500">Usually pays in</dt>
+      <dd class="mt-2 text-2xl font-semibold text-steel-900 tabular-nums">
+        {{ paysIn() ?? '—' }}
+      </dd>
+      <dd class="mt-1 text-xs text-steel-500">
+        @if (paysIn() === null) {
+          No paid invoices yet
+        } @else if (customer.paymentTermsDays !== null) {
+          Terms are {{ customer.paymentTermsDays }} days
+        } @else {
+          From invoices paid in full
+        }
+      </dd>
+    </div>
+  </dl>
+
+  <div class="mt-6 grid gap-6 lg:grid-cols-3">
+    <!-- 3. Invoices -->
+    <section class="lg:col-span-2" aria-labelledby="customer-invoices-heading">
+      <h2 id="customer-invoices-heading" class="mb-3 text-sm font-medium text-steel-900">
+        Invoices
+      </h2>
+      @if (customer.invoices.length === 0) {
+        <div
+          class="flex flex-col items-center rounded-xl border border-dashed border-steel-200 px-6 py-12 text-center"
+        >
+          <p class="text-sm font-medium text-steel-900">No invoices yet</p>
+          <p class="mt-1 text-sm text-steel-500">
+            Invoices you create for {{ customer.name }} will be listed here.
+          </p>
+          @if (!customer.isArchived) {
+            <a
+              routerLink="/invoices/new"
+              class="mt-4 text-sm font-medium text-gold-700 hover:underline"
+            >
+              Create an invoice →
+            </a>
+          }
+        </div>
+      } @else {
+        <div class="overflow-x-auto rounded-xl border border-steel-200 bg-white shadow-sm">
+          <table class="min-w-full divide-y divide-steel-100">
+            <thead class="bg-steel-50">
+              <tr>
+                <th
+                  class="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-steel-500"
+                >
+                  Invoice
+                </th>
+                <th
+                  class="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-steel-500"
+                >
+                  Issued
+                </th>
+                <th
+                  class="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-steel-500"
+                >
+                  Due
+                </th>
+                <th
+                  class="px-4 py-3 text-left text-xs font-medium uppercase tracking-wide text-steel-500"
+                >
+                  Status
+                </th>
+                <th
+                  class="px-4 py-3 text-right text-xs font-medium uppercase tracking-wide text-steel-500"
+                >
+                  Total
+                </th>
+                <th
+                  class="px-4 py-3 text-right text-xs font-medium uppercase tracking-wide text-steel-500"
+                >
+                  Balance
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-steel-100">
+              @for (invoice of customer.invoices; track invoice.id) {
+                <!-- The whole row opens the invoice; the link in the first cell is the one keyboards use. -->
+                <tr
+                  [routerLink]="['/invoices', invoice.id]"
+                  [queryParams]="{ fromCustomer: customer.id }"
+                  tabindex="-1"
+                  class="cursor-pointer hover:bg-steel-50"
+                >
+                  <td class="px-4 py-3 text-sm whitespace-nowrap">
+                    <a
+                      [routerLink]="['/invoices', invoice.id]"
+                      [queryParams]="{ fromCustomer: customer.id }"
+                      class="font-mono font-medium text-steel-900 hover:text-gold-700 hover:underline"
+                    >
+                      {{ invoice.number ?? 'Draft' }}
+                    </a>
+                  </td>
+                  <td class="px-4 py-3 text-sm whitespace-nowrap text-steel-600">
+                    {{ invoice.issueDate ? (invoice.issueDate | date: 'd MMM y' : 'UTC') : '—' }}
+                  </td>
+                  <td
+                    class="px-4 py-3 text-sm whitespace-nowrap"
+                    [class]="
+                      invoice.isOverdue ? 'font-medium text-status-overdue' : 'text-steel-600'
+                    "
+                  >
+                    {{ invoice.dueDate ? (invoice.dueDate | date: 'd MMM y' : 'UTC') : '—' }}
+                  </td>
+                  <td class="px-4 py-3 text-sm whitespace-nowrap">
+                    <app-status-badge [status]="invoice.status" [overdue]="invoice.isOverdue" />
+                  </td>
+                  <td
+                    class="px-4 py-3 text-right text-sm whitespace-nowrap text-steel-600 tabular-nums"
+                  >
+                    {{ invoice.total | rand }}
+                  </td>
+                  <td
+                    class="px-4 py-3 text-right text-sm font-medium whitespace-nowrap text-steel-900 tabular-nums"
+                  >
+                    {{ invoice.balanceDue | rand }}
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </section>
+
+    <!-- 4. Billing details -->
+    <section aria-labelledby="billing-heading">
+      <h2 id="billing-heading" class="mb-3 text-sm font-medium text-steel-900">Billing details</h2>
+      <div class="rounded-xl border border-steel-200 bg-white p-4 shadow-sm">
+        <dl class="space-y-4">
+          <div>
+            <dt class="text-xs text-steel-500">Address</dt>
+            <dd class="mt-0.5 text-sm whitespace-pre-line text-steel-900">
+              {{ customer.address || 'No address yet' }}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-xs text-steel-500">VAT number</dt>
+            <dd class="mt-0.5 font-mono text-sm text-steel-900">
+              {{ customer.vatNumber || 'Not registered' }}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-xs text-steel-500">Email</dt>
+            <dd class="mt-0.5 text-sm break-all text-steel-900">
+              {{ customer.email || 'None' }}
+            </dd>
+          </div>
+          <div>
+            <dt class="text-xs text-steel-500">Payment terms</dt>
+            <dd class="mt-0.5 text-sm text-steel-900">
+              {{
+                customer.paymentTermsDays !== null ? customer.paymentTermsDays + ' days' : 'Not set'
+              }}
+            </dd>
+          </div>
+        </dl>
+        <p class="mt-4 border-t border-steel-100 pt-3 text-xs text-steel-500">
+          These details go on the next invoice. Invoices already issued keep the details they were
+          issued with.
+        </p>
+      </div>
+    </section>
+  </div>
+}

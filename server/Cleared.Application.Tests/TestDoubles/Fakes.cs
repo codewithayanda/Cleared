@@ -66,6 +66,14 @@ internal sealed class FakeInvoiceRepository : IInvoiceRepository
 
     public Task<IReadOnlyList<Invoice>> ListAsync(Guid tenantId, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<Invoice>>(_invoices.Values.Where(i => i.TenantId == tenantId).ToList());
+
+    public Task<List<Invoice>> GetAllCustomerInvoicesByIdAsync(
+        Guid tenantId, Guid customerId, CancellationToken cancellationToken) =>
+        Task.FromResult(_invoices.Values
+            .Where(i => i.TenantId == tenantId && i.CustomerId == customerId)
+            .OrderByDescending(i => i.CreatedAt)
+            .ThenByDescending(i => i.Id)
+            .ToList());
 }
 
 // Nothing to wait for in a single-threaded test. Answers like the real lock: true only for
@@ -136,7 +144,7 @@ internal sealed class FakeClock(DateOnly today) : IClock
     public DateOnly Today => today;
 }
 
-internal sealed class FakePaymentRepository : IPaymentRepository
+internal sealed class FakePaymentRepository(IInvoiceRepository invoiceRepository) : IPaymentRepository
 {
     private readonly List<Payment> _payments = [];
 
@@ -155,6 +163,18 @@ internal sealed class FakePaymentRepository : IPaymentRepository
 
     public Task<IReadOnlyList<Payment>> ListByTenantIdAsync(Guid tenantId, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<Payment>>(_payments.Where(p => p.TenantId == tenantId).ToList());
+
+    public async Task<IReadOnlyList<Payment>> ListByCustomerIdAsync(
+        Guid tenantId, Guid customerId, CancellationToken cancellationToken)
+    {
+        var invoices = await invoiceRepository.ListAsync(tenantId, cancellationToken);
+        var invoiceIds = invoices.Where(i => i.CustomerId == customerId).Select(i => i.Id).ToHashSet();
+
+        return _payments
+            .Where(p => p.TenantId == tenantId && invoiceIds.Contains(p.InvoiceId))
+            .OrderByDescending(p => p.ReceivedAt)
+            .ToList();
+    }
 }
 
 internal sealed class FakeAuditLogRepository : IAuditLogRepository

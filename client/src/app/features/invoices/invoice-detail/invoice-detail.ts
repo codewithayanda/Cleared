@@ -29,6 +29,7 @@ export class InvoiceDetail {
   private readonly invoiceService = inject(InvoiceService);
   private readonly paymentService = inject(PaymentService);
   private readonly fb = inject(FormBuilder);
+  protected readonly returnToCustomerId = this.route.snapshot.queryParamMap.get('fromCustomer');
 
   // One key per action. A retry after an error reuses it, and a success renews it.
   private readonly issueKey = new IdempotencyKey();

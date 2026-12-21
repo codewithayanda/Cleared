@@ -39,7 +39,7 @@ describe('CustomerList', () => {
   it('gives every customer a link to change their details', () => {
     const { element } = render([customer('c1', 'Beta Co'), customer('c2', 'Gamma Ltd')]);
 
-    const links = [...element.querySelectorAll<HTMLAnchorElement>('tbody a')];
+    const links = [...element.querySelectorAll<HTMLAnchorElement>('tbody a[href$="/edit"]')];
 
     expect(links.map((link) => link.getAttribute('href'))).toEqual([
       '/customers/c1/edit',
@@ -50,7 +50,15 @@ describe('CustomerList', () => {
   it('says which customer each link is for, to someone who cannot see the row', () => {
     const { element } = render([customer('c1', 'Beta Co')]);
 
-    expect(element.querySelector('tbody a')?.textContent).toContain('Edit Beta Co');
+    expect(element.querySelector('tbody a[href$="/edit"]')?.textContent).toContain('Edit Beta Co');
+  });
+
+  it('opens the customer page from their name', () => {
+    const { element } = render([customer('c1', 'Beta Co')]);
+
+    const link = element.querySelector<HTMLAnchorElement>('tbody a[href="/customers/c1"]');
+
+    expect(link?.textContent?.trim()).toBe('Beta Co');
   });
 
   it('still welcomes someone with no customers', () => {

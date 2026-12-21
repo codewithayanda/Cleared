@@ -13,4 +13,6 @@ public interface IInvoiceRepository
 
     // Newest first, by creation time and then id, so the order never depends on how rows are stored.
     Task<IReadOnlyList<Invoice>> ListAsync(Guid tenantId, CancellationToken cancellationToken);
+
+    Task<List<Invoice>> GetAllCustomerInvoicesByIdAsync(Guid tenantId, Guid customerId, CancellationToken cancellationToken);
 }

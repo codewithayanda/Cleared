@@ -17,8 +17,13 @@ public class InvoiceServiceTests
     private readonly FakeCustomerRepository _customerRepository = new();
     private readonly FakeInvoiceRepository _invoiceRepository = new();
     private readonly FakeAuditLogRepository _auditLogRepository = new();
-    private readonly FakePaymentRepository _paymentRepository = new();
+    private readonly FakePaymentRepository _paymentRepository;
     private readonly FakeInvoicePdfRenderer _pdfRenderer = new();
+
+    public InvoiceServiceTests()
+    {
+        _paymentRepository = new FakePaymentRepository(_invoiceRepository);
+    }
 
     private InvoiceService CreateService(IClock? clock = null) => new(
         _invoiceRepository, new FakeInvoiceLock(_invoiceRepository), _tenantRepository,

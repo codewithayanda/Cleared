@@ -10,7 +10,7 @@ import { aDraft, anInvoice } from '@core/testing/invoices';
 import { InvoiceDetail } from './invoice-detail';
 
 describe('InvoiceDetail', () => {
-  async function open(invoice: Invoice) {
+  async function open(invoice: Invoice, fromCustomer?: string) {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([{ path: 'invoices/:id', component: InvoiceDetail }]),
@@ -19,11 +19,15 @@ describe('InvoiceDetail', () => {
       ],
     });
     const harness = await RouterTestingHarness.create();
-    await harness.navigateByUrl(`/invoices/${invoice.id}`, InvoiceDetail);
+    const url = fromCustomer
+      ? `/invoices/${invoice.id}?fromCustomer=${fromCustomer}`
+      : `/invoices/${invoice.id}`;
+    await harness.navigateByUrl(url, InvoiceDetail);
     const element = harness.routeNativeElement as HTMLElement;
 
     return {
       heading: () => element.querySelector('h1')!.parentElement!.textContent!.replace(/\s+/g, ' '),
+      backLink: () => element.querySelector<HTMLAnchorElement>('.mb-6 a'),
       dueDate: () =>
         [...element.querySelectorAll('dt')].find(
           (label) => label.textContent!.trim() === 'Due date',
@@ -50,6 +54,20 @@ describe('InvoiceDetail', () => {
 
     expect(paid.heading()).not.toContain('Overdue');
     expect(paid.dueDate().classList).not.toContain('text-status-overdue');
+  });
+
+  it('returns to the customer when opened from a customer page', async () => {
+    const page = await open(anInvoice(), 'customer-1');
+
+    expect(page.backLink()?.getAttribute('href')).toBe('/customers/customer-1');
+    expect(page.backLink()?.textContent).toContain('Back to customer');
+  });
+
+  it('returns to the invoice list when there is no customer context', async () => {
+    const page = await open(anInvoice());
+
+    expect(page.backLink()?.getAttribute('href')).toBe('/invoices');
+    expect(page.backLink()?.textContent).toContain('Back to invoices');
   });
 });
 

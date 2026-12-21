@@ -71,4 +71,13 @@ public sealed class CustomersController(
 
         return customer is null ? NotFound() : Ok(customer);
     }
+
+    [HttpGet("{id:guid}/details")]
+    public async Task<ActionResult<CustomerDetailsResponse>> GetDetails(
+        Guid id, CancellationToken cancellationToken)
+    {
+        var customerDetails = await customerService.GetCustomerDetailsByIdAsync(tenantContext.TenantId, id, cancellationToken);
+     
+        return customerDetails is null ? NotFound() : Ok(customerDetails);
+    }
 }
