@@ -21,6 +21,10 @@ public sealed class Customer : Entity
     //losing historical data while still indicating that the customer is no longer active.
     public bool IsArchived { get; private set; }
 
+    // Nullable until the payment-terms feature (its own ticket) lets an Owner configure it.
+    // Until then this is always null, and GetCustomerDetailsByIdAsync surfaces that as "not set".
+    public int? PaymentTermsDays { get; private set; }
+
     private Customer(
         Guid id, Guid tenantId, string name, string? vatNumber, string? email, string? address, bool isArchived)
         : base(id)
@@ -74,6 +78,18 @@ public sealed class Customer : Entity
         VatNumber = vatNumber;
         Email = email;
         Address = address;
+    }
+
+    // Placeholder setter for the not-yet-built payment-terms feature. Nothing calls this yet.
+    public void SetPaymentTerms(int? paymentTermsDays)
+    {
+        if (paymentTermsDays is < 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(paymentTermsDays), paymentTermsDays, "Payment terms cannot be a negative number of days.");
+        }
+
+        PaymentTermsDays = paymentTermsDays;
     }
 
     public void Archive()

@@ -297,4 +297,19 @@ public sealed class InvoiceService(
             throw new TaxInvoiceValidationException(missingFields);
         }
     }
+
+    public async Task<List<InvoiceResponse>> ListCustomerInvoicesAsync(Guid tenantId, Guid customerId, CancellationToken cancellationToken)
+    {
+        var invoices = await invoiceRepository.GetAllCustomerInvoicesByIdAsync(tenantId, customerId, cancellationToken);
+
+        if(invoices.Count == 0)
+        {
+            return new List<InvoiceResponse>();
+        }
+
+        return invoices
+            .Select(invoice => InvoiceMapper.ToResponse(invoice, Money.Zero, clock.Today))
+            .ToList();
+
+    }
 }

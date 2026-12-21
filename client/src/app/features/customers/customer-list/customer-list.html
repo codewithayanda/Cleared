@@ -109,7 +109,13 @@
       <tbody class="divide-y divide-steel-100">
         @for (customer of visibleCustomers(); track customer.id) {
           <tr>
-            <td class="px-4 py-3 text-sm font-medium text-steel-900">{{ customer.name }}</td>
+            <td class="px-4 py-3 text-sm font-medium text-steel-900">
+              <a
+                [routerLink]="['/customers', customer.id]"
+                class="hover:text-gold-700 hover:underline"
+                >{{ customer.name }}</a
+              >
+            </td>
             <td class="px-4 py-3 text-sm text-steel-600">{{ customer.email || '—' }}</td>
             <td class="px-4 py-3 text-sm text-steel-600">{{ customer.vatNumber || '—' }}</td>
             <td class="px-4 py-3 text-sm text-steel-600">{{ customer.address || '—' }}</td>

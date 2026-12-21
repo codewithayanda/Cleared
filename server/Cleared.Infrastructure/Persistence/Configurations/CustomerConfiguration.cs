@@ -23,6 +23,8 @@ public sealed class CustomerConfiguration : IEntityTypeConfiguration<Customer>
         builder.Property(c => c.Address)
             .HasMaxLength(500);
 
+        builder.Property(c => c.PaymentTermsDays);
+
         builder.HasIndex(c => new { c.TenantId, c.Name });
     }
 }

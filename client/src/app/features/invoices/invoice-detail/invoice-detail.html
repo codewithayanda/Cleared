@@ -3,9 +3,17 @@
 } @else if (invoice(); as inv) {
   <div class="mb-6 flex items-start justify-between">
     <div>
-      <a routerLink="/invoices" class="text-sm text-steel-500 hover:text-steel-700"
-        >← Back to invoices</a
-      >
+      @if (returnToCustomerId) {
+        <a
+          [routerLink]="['/customers', returnToCustomerId]"
+          class="text-sm text-steel-500 hover:text-steel-700"
+          >← Back to customer</a
+        >
+      } @else {
+        <a routerLink="/invoices" class="text-sm text-steel-500 hover:text-steel-700"
+          >← Back to invoices</a
+        >
+      }
       <div class="mt-2 flex items-center gap-3">
         <h1 class="text-2xl font-medium text-steel-900">{{ inv.number || 'Draft invoice' }}</h1>
         <app-status-badge [status]="inv.status" [overdue]="inv.isOverdue" />

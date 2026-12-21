@@ -19,8 +19,13 @@ public class PaymentServiceTests
     private const decimal StandardRate = 0.15m;
 
     private readonly FakeInvoiceRepository _invoiceRepository = new();
-    private readonly FakePaymentRepository _paymentRepository = new();
+    private readonly FakePaymentRepository _paymentRepository;
     private readonly FakeAuditLogRepository _auditLogRepository = new();
+
+    public PaymentServiceTests()
+    {
+        _paymentRepository = new FakePaymentRepository(_invoiceRepository);
+    }
 
     private PaymentService CreateService() => new(
         _invoiceRepository, new FakeInvoiceLock(_invoiceRepository), _paymentRepository,

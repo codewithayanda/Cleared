@@ -85,4 +85,10 @@ public sealed class InvoicesController(
 
         return pdf is null ? NotFound() : File(pdf, "application/pdf", $"invoice-{id}.pdf");
     }
+
+    [HttpGet("customer/{customerId:guid}")]
+    public async Task<ActionResult<IReadOnlyList<InvoiceResponse>>> ListCustomerInvoices(Guid customerId, CancellationToken cancellationToken)
+    {
+        return Ok(await invoiceService.ListCustomerInvoicesAsync(tenantContext.TenantId, customerId, cancellationToken));
+    }
 }

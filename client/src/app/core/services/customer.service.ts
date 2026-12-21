@@ -5,6 +5,7 @@ import { environment } from '@env';
 import {
   CreateCustomerRequest,
   Customer,
+  CustomerDetailsResponse,
   UpdateCustomerRequest,
 } from '@core/models/customer.model';
 import { IDEMPOTENCY_HEADER } from '@core/utils/idempotency-key';
@@ -28,7 +29,6 @@ export class CustomerService {
     });
   }
 
-  // A PUT, so doing it twice has the effect of doing it once and it needs no Idempotency-Key.
   update(id: string, request: UpdateCustomerRequest): Observable<Customer> {
     return this.http.put<Customer>(`${this.baseUrl}/${id}`, request);
   }
@@ -39,5 +39,9 @@ export class CustomerService {
 
   restore(id: string): Observable<Customer> {
     return this.http.put<Customer>(`${this.baseUrl}/${id}/restore`, null);
+  }
+
+  details(id: string): Observable<CustomerDetailsResponse> {
+    return this.http.get<CustomerDetailsResponse>(`${this.baseUrl}/${id}/details`);
   }
 }
