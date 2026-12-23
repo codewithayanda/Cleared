@@ -13,6 +13,7 @@ const customer = (id: string, name: string): Customer => ({
   vatNumber: null,
   email: null,
   address: null,
+  paymentTermsDays: null,
   isArchived: false,
 });
 
