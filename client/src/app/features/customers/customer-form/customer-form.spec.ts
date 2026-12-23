@@ -52,7 +52,15 @@ describe('CustomerForm', () => {
       fixture.detectChanges();
     };
 
-    return { submit, text: () => element.textContent ?? '' };
+    return {
+      submit,
+      choosePaymentTerms: (id: string) => {
+        const option = element.querySelector<HTMLInputElement>(`#${id}`)!;
+        option.checked = true;
+        option.dispatchEvent(new Event('change'));
+      },
+      text: () => element.textContent ?? '',
+    };
   }
 
   it.each(['not-an-email', 'jane@example'])(
@@ -74,7 +82,17 @@ describe('CustomerForm', () => {
 
     expect(sent).toHaveLength(1);
     expect(sent[0].email).toBeNull();
+    expect(sent[0].paymentTermsDays).toBeNull();
     expect(text()).not.toContain('Enter a valid email address.');
+  });
+
+  it('sends the selected payment terms without converting an unset value to zero', () => {
+    const { submit, choosePaymentTerms } = open();
+
+    choosePaymentTerms('paymentTermsDays-14');
+    submit('');
+
+    expect(sent[0].paymentTermsDays).toBe(14);
   });
 
   it('is for adding someone when no customer is named in the address', () => {
@@ -94,6 +112,7 @@ describe('CustomerForm changing a customer', () => {
     vatNumber: '4987654321',
     email: 'ap@beta.test',
     address: '1 Main Road',
+    paymentTermsDays: 30,
     isArchived: false,
   };
 
@@ -170,6 +189,7 @@ describe('CustomerForm changing a customer', () => {
     expect(field('#email').value).toBe('ap@beta.test');
     expect(field('#vatNumber').value).toBe('4987654321');
     expect(field('#address').value).toBe('1 Main Road');
+    expect(field('#paymentTermsDays-30').checked).toBe(true);
     expect(text()).toContain('Edit customer');
   });
 
@@ -196,6 +216,7 @@ describe('CustomerForm changing a customer', () => {
           email: 'ap@beta.test',
           vatNumber: '4987654321',
           address: '1 Main Road',
+          paymentTermsDays: 30,
         },
       },
     ]);

@@ -42,6 +42,21 @@ public class InvoiceTests
     }
 
     [Fact]
+    public void CreateDraft_CopiesCustomerPaymentTerms()
+    {
+        var invoice = Invoice.CreateDraft(Guid.NewGuid(), _tenantId, _customerId, _createdAt, 14);
+
+        Assert.Equal(14, invoice.PaymentTermsDays);
+    }
+
+    [Fact]
+    public void CreateDraft_NegativePaymentTerms_Throws()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            Invoice.CreateDraft(Guid.NewGuid(), _tenantId, _customerId, _createdAt, -1));
+    }
+
+    [Fact]
     public void CreateDraft_NoCreationTime_Throws()
     {
         Assert.Throws<ArgumentException>(() => Invoice.CreateDraft(Guid.NewGuid(), _tenantId, _customerId, default));

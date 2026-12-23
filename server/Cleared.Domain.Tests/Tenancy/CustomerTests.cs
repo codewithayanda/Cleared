@@ -24,14 +24,23 @@ public class CustomerTests
     {
         var customer = Customer.Create(
             Guid.NewGuid(), _tenantId, "Jane Doe", _now,
-            vatNumber: "4123456789", email: "jane@example.co.za", address: "1 Main Road, Cape Town");
+            vatNumber: "4123456789", email: "jane@example.co.za", address: "1 Main Road, Cape Town",
+            paymentTermsDays: 30);
 
         Assert.Equal(_tenantId, customer.TenantId);
         Assert.Equal("Jane Doe", customer.Name);
         Assert.Equal("4123456789", customer.VatNumber);
         Assert.Equal("jane@example.co.za", customer.Email);
         Assert.Equal("1 Main Road, Cape Town", customer.Address);
+        Assert.Equal(30, customer.PaymentTermsDays);
         Assert.Equal(_now, customer.CreatedAt);
+    }
+
+    [Fact]
+    public void Create_NegativePaymentTerms_Throws()
+    {
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            Customer.Create(Guid.NewGuid(), _tenantId, "Jane Doe", _now, paymentTermsDays: -1));
     }
 
     [Fact]
@@ -103,6 +112,18 @@ public class CustomerTests
         Assert.Equal("jane.smith@example.co.za", customer.Email);
         Assert.Equal("2 Main Road, Cape Town", customer.Address);
         Assert.Null(customer.VatNumber);
+    }
+
+    [Fact]
+    public void UpdateDetails_NegativePaymentTerms_ThrowsWithoutChangingTheCustomer()
+    {
+        var customer = Customer.Create(Guid.NewGuid(), _tenantId, "Jane Doe", _now, paymentTermsDays: 30);
+
+        Assert.Throws<ArgumentOutOfRangeException>(() =>
+            customer.UpdateDetails("Jane Smith", paymentTermsDays: -1));
+
+        Assert.Equal("Jane Doe", customer.Name);
+        Assert.Equal(30, customer.PaymentTermsDays);
     }
 
     [Fact]

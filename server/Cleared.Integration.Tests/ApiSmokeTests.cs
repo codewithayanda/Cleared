@@ -25,7 +25,7 @@ public class ApiSmokeTests(ClearedApiFactory factory)
 
         var created = await tenant.Client.PostAsJsonAsync(
             "/api/v1/customers",
-            new CreateCustomerRequest("Acme Ltd", null, "buyer@acme.test", "1 Main Road, Cape Town"),
+            new CreateCustomerRequest("Acme Ltd", null, "buyer@acme.test", "1 Main Road, Cape Town", 30),
             ApiJson.Options);
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
 
@@ -34,6 +34,7 @@ public class ApiSmokeTests(ClearedApiFactory factory)
 
         var customer = Assert.Single(customers!);
         Assert.Equal("Acme Ltd", customer.Name);
+        Assert.Equal(30, customer.PaymentTermsDays);
         Assert.Equal(tenant.TenantId, customer.TenantId);
     }
 

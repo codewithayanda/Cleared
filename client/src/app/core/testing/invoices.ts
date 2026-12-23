@@ -21,6 +21,7 @@ export function anInvoice(overrides: Partial<Invoice> = {}): Invoice {
     id: 'invoice-1',
     tenantId: 'tenant-1',
     customerId: 'customer-1',
+    paymentTermsDays: null,
     status: 'Issued',
     documentType: 'Invoice',
     number: 'INV-2026-0001',

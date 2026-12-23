@@ -40,6 +40,7 @@ export interface Invoice {
   id: string;
   tenantId: string;
   customerId: string;
+  paymentTermsDays: number | null;
   status: InvoiceStatus;
   documentType: DocumentType | null;
   number: string | null;

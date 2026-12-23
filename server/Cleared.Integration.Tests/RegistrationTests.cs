@@ -15,7 +15,7 @@ namespace Cleared.Integration.Tests;
 [Collection(ApiCollection.Name)]
 public class RegistrationTests(ClearedApiFactory factory)
 {
-    private const string Password = "Integration-Tests-1!";
+    private const string _password = "Integration-Tests-1!";
 
     [Fact]
     public async Task Registering_creates_the_company_and_signs_in_its_owner()
@@ -24,7 +24,7 @@ public class RegistrationTests(ClearedApiFactory factory)
         var company = $"Registration Co {Guid.NewGuid():N}";
 
         var response = await client.PostAsJsonAsync(
-            "/api/v1/auth/register", Registration(company, NewEmail(), Password), ApiJson.Options);
+            "/api/v1/auth/register", Registration(company, NewEmail(), _password), ApiJson.Options);
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         var auth = (await response.Content.ReadFromJsonAsync<AuthResponse>(ApiJson.Options))!;
@@ -38,7 +38,7 @@ public class RegistrationTests(ClearedApiFactory factory)
     {
         var victim = await factory.CreateTenantAsync();
         var created = await victim.Client.PostAsJsonAsync(
-            "/api/v1/customers", new CreateCustomerRequest("Victim Customer", null, null, null), ApiJson.Options);
+            "/api/v1/customers", new CreateCustomerRequest("Victim Customer", null, null, null, null), ApiJson.Options);
         created.EnsureSuccessStatusCode();
 
         using var attacker = factory.CreateAnonymousClient();
@@ -49,7 +49,7 @@ public class RegistrationTests(ClearedApiFactory factory)
                 tenantId = victim.TenantId,
                 company = new { companyName = $"Attacker Co {Guid.NewGuid():N}", vatStatus = "NotRegistered" },
                 email = NewEmail(),
-                password = Password,
+                password = _password,
             },
             ApiJson.Options);
         response.EnsureSuccessStatusCode();
@@ -71,7 +71,7 @@ public class RegistrationTests(ClearedApiFactory factory)
 
         var response = await client.PostAsJsonAsync(
             "/api/v1/auth/register",
-            new { tenantId = Guid.NewGuid(), email = NewEmail(), password = Password },
+            new { tenantId = Guid.NewGuid(), email = NewEmail(), password = _password },
             ApiJson.Options);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -101,7 +101,7 @@ public class RegistrationTests(ClearedApiFactory factory)
         var company = $"Orphan Co {Guid.NewGuid():N}";
 
         var response = await client.PostAsJsonAsync(
-            "/api/v1/auth/register", Registration(company, existing.Email, Password), ApiJson.Options);
+            "/api/v1/auth/register", Registration(company, existing.Email, _password), ApiJson.Options);
         var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>();
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -151,7 +151,7 @@ public class RegistrationTests(ClearedApiFactory factory)
         var company = $"Orphan Co {Guid.NewGuid():N}";
 
         var response = await client.PostAsJsonAsync(
-            "/api/v1/auth/register", Registration(company, email, Password), ApiJson.Options);
+            "/api/v1/auth/register", Registration(company, email, _password), ApiJson.Options);
         var problem = await response.Content.ReadFromJsonAsync<ValidationProblemDetails>();
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -166,7 +166,7 @@ public class RegistrationTests(ClearedApiFactory factory)
         var email = new string('a', 300) + "@example.test";
 
         var response = await client.PostAsJsonAsync(
-            "/api/v1/auth/register", Registration($"Long Co {Guid.NewGuid():N}", email, Password), ApiJson.Options);
+            "/api/v1/auth/register", Registration($"Long Co {Guid.NewGuid():N}", email, _password), ApiJson.Options);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -180,9 +180,9 @@ public class RegistrationTests(ClearedApiFactory factory)
         var email = $"{name}-{Guid.NewGuid():N}@example.test";
 
         var registered = await client.PostAsJsonAsync(
-            "/api/v1/auth/register", Registration($"Unusual Co {Guid.NewGuid():N}", email, Password), ApiJson.Options);
+            "/api/v1/auth/register", Registration($"Unusual Co {Guid.NewGuid():N}", email, _password), ApiJson.Options);
         var signedIn = await client.PostAsJsonAsync(
-            "/api/v1/auth/login", new LoginRequest(email, Password), ApiJson.Options);
+            "/api/v1/auth/login", new LoginRequest(email, _password), ApiJson.Options);
 
         Assert.Equal(HttpStatusCode.Created, registered.StatusCode);
         Assert.Equal(HttpStatusCode.OK, signedIn.StatusCode);

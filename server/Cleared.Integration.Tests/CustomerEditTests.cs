@@ -38,13 +38,14 @@ public class CustomerEditTests(ClearedApiFactory factory)
     {
         var owner = await factory.CreateTenantAsync();
         var created = await owner.Client.CreateCustomerAsync("Beta Co");
-        var request = new UpdateCustomerRequest("Gamma Ltd", "4111111111", "accounts@gamma.test", "9 High Street, Durban");
+        var request = new UpdateCustomerRequest(
+            "Gamma Ltd", "4111111111", "accounts@gamma.test", "9 High Street, Durban", 14);
 
         using var response = await owner.Client.PutAsJsonAsync($"api/v1/customers/{created.Id}", request, ApiJson.Options);
         var changed = await response.Content.ReadFromJsonAsync<CustomerResponse>(ApiJson.Options);
 
         var expected = new CustomerResponse(
-            created.Id, owner.TenantId, "Gamma Ltd", "4111111111", "accounts@gamma.test", "9 High Street, Durban",
+            created.Id, owner.TenantId, "Gamma Ltd", "4111111111", "accounts@gamma.test", "9 High Street, Durban", 14,
             IsArchived: false);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         Assert.Equal(expected, changed);

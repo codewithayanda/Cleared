@@ -65,7 +65,7 @@ public static class IsolationCases
         new(HttpMethod.Get, "api/v1/customers", Blocked.EmptyList),
         new(
             HttpMethod.Post, "api/v1/customers", Blocked.OwnTenantOnly,
-            Body: _ => new CreateCustomerRequest("Intruder Co", null, null, null)),
+            Body: _ => new CreateCustomerRequest("Intruder Co", null, null, null, null)),
         new(HttpMethod.Get, "api/v1/customers/{id:guid}", Blocked.NotFound, world => world.Customer.Id),
         new(HttpMethod.Get, "api/v1/customers/{id:guid}/details", Blocked.NotFound, world => world.Customer.Id),
         new(

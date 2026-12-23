@@ -27,6 +27,14 @@ export class CustomerForm {
   protected readonly notFound = signal(false);
   protected readonly submitting = signal(false);
   protected readonly saveFailed = signal(false);
+  protected readonly paymentTermOptions = [
+    { days: null, label: 'Not set' },
+    { days: 0, label: 'On receipt' },
+    { days: 7, label: '7 days' },
+    { days: 14, label: '14 days' },
+    { days: 30, label: '30 days' },
+    { days: 60, label: '60 days' },
+  ];
 
   protected readonly submitLabel = computed(() => {
     if (this.submitting()) {
@@ -40,6 +48,7 @@ export class CustomerForm {
     name: ['', Validators.required],
     email: ['', validEmail],
     vatNumber: [''],
+    paymentTermsDays: this.fb.control<number | null>(null),
     address: [''],
   });
 
@@ -54,6 +63,7 @@ export class CustomerForm {
           name: customer.name,
           email: customer.email ?? '',
           vatNumber: customer.vatNumber ?? '',
+          paymentTermsDays: customer.paymentTermsDays,
           address: customer.address ?? '',
         });
         this.loading.set(false);
@@ -71,12 +81,13 @@ export class CustomerForm {
       return;
     }
 
-    const { name, email, vatNumber, address } = this.form.getRawValue();
+    const { name, email, vatNumber, address, paymentTermsDays } = this.form.getRawValue();
     const request = {
       name,
       email: email || null,
       vatNumber: vatNumber || null,
       address: address || null,
+      paymentTermsDays,
     };
 
     this.submitting.set(true);

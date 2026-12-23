@@ -33,12 +33,14 @@ public sealed class InvoiceService(
 
         // The id comes from the request body, so resolve it under this tenant. Another
         // tenant's customer and a missing one get the same answer.
-        if (await customerRepository.GetByIdAsync(tenantId, request.CustomerId, cancellationToken) is null)
+        var customer = await customerRepository.GetByIdAsync(tenantId, request.CustomerId, cancellationToken);
+        if (customer is null)
         {
             throw new ArgumentException("The customer does not exist.", nameof(request));
         }
 
-        var invoice = Invoice.CreateDraft(Guid.NewGuid(), tenantId, request.CustomerId, clock.UtcNow);
+        var invoice = Invoice.CreateDraft(
+            Guid.NewGuid(), tenantId, request.CustomerId, clock.UtcNow, customer.PaymentTermsDays);
 
         foreach (var line in request.Lines.Select(line => ToDraftLine(tenant, line)))
         {
@@ -105,12 +107,15 @@ public sealed class InvoiceService(
             ?? throw new InvalidOperationException("The current tenant no longer exists.");
 
         // Another tenant's customer and a missing one get the same answer, as when creating.
-        if (await customerRepository.GetByIdAsync(tenantId, request.CustomerId, cancellationToken) is null)
+        var customer = await customerRepository.GetByIdAsync(tenantId, request.CustomerId, cancellationToken);
+        if (customer is null)
         {
             throw new ArgumentException("The customer does not exist.", nameof(request));
         }
 
-        invoice.Revise(request.CustomerId, [.. request.Lines.Select(line => ToDraftLine(tenant, line))]);
+        invoice.Revise(
+            request.CustomerId, [.. request.Lines.Select(line => ToDraftLine(tenant, line))],
+            customer.PaymentTermsDays);
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
         await transaction.CommitAsync(cancellationToken);
@@ -231,8 +236,7 @@ public sealed class InvoiceService(
         if (invoice.IssuedTo is { } issuedTo)
         {
             return new CustomerResponse(
-                invoice.CustomerId, invoice.TenantId, issuedTo.Name, issuedTo.VatNumber, null, issuedTo.Address,
-                IsArchived: false);
+                invoice.CustomerId, invoice.TenantId, issuedTo.Name, issuedTo.VatNumber, null, issuedTo.Address, invoice.PaymentTermsDays, IsArchived: false);
         }
 
         var customer = await customerRepository.GetByIdAsync(invoice.TenantId, invoice.CustomerId, cancellationToken)

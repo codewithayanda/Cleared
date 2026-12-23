@@ -16,6 +16,7 @@ public sealed record InvoiceResponse(
     Guid Id,
     Guid TenantId,
     Guid CustomerId,
+    int? PaymentTermsDays,
     string Status,
     string? DocumentType,
     string? Number,

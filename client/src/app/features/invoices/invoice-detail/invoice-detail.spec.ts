@@ -28,6 +28,13 @@ describe('InvoiceDetail', () => {
     return {
       heading: () => element.querySelector('h1')!.parentElement!.textContent!.replace(/\s+/g, ' '),
       backLink: () => element.querySelector<HTMLAnchorElement>('.mb-6 a'),
+      openIssueForm: () => {
+        [...element.querySelectorAll('button')]
+          .find((button) => button.textContent?.trim() === 'Issue invoice')!
+          .click();
+        harness.detectChanges();
+      },
+      issueDueDate: () => element.querySelector<HTMLInputElement>('#dueDate')?.value,
       dueDate: () =>
         [...element.querySelectorAll('dt')].find(
           (label) => label.textContent!.trim() === 'Due date',
@@ -47,6 +54,16 @@ describe('InvoiceDetail', () => {
 
     expect(heading()).not.toContain('Overdue');
     expect(dueDate().classList).not.toContain('text-status-overdue');
+  });
+
+  it('prefills a draft due date from its saved payment terms', async () => {
+    const page = await open(aDraft({ paymentTermsDays: 14 }));
+
+    page.openIssueForm();
+
+    const expected = new Date();
+    expected.setDate(expected.getDate() + 14);
+    expect(page.issueDueDate()).toBe(expected.toISOString().slice(0, 10));
   });
 
   it('goes by what the server says and never by the due date', async () => {

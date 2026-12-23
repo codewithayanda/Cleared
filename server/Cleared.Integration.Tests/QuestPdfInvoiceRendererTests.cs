@@ -11,7 +11,7 @@ namespace Cleared.Integration.Tests;
 public class QuestPdfInvoiceRendererTests
 {
     private static readonly CustomerResponse _customer =
-        new(Guid.NewGuid(), Guid.NewGuid(), "Beta Co", "4987654321", null, "1 Main Road", IsArchived: false);
+        new(Guid.NewGuid(), Guid.NewGuid(), "Beta Co", "4987654321", null, "1 Main Road", null, IsArchived: false);
 
     private static readonly TenantResponse _tenant = new(
         Guid.NewGuid(), "Acme Ltd", "Acme Trading", "Registered", "4123456789", "1 Acme Way",

@@ -12,7 +12,7 @@ public class InvoiceDocumentBuilderTests
     private static readonly DateOnly _today = new(2026, 11, 4);
 
     private static readonly CustomerResponse _customer =
-        new(Guid.NewGuid(), Guid.NewGuid(), "Beta Co", null, null, "1 Main Road", IsArchived: false);
+        new(Guid.NewGuid(), Guid.NewGuid(), "Beta Co", null, null, "1 Main Road", null, IsArchived: false);
 
     private static TenantResponse Tenant(bool bankDetails = true) => new(
         Guid.NewGuid(), "Acme Ltd", null, "Registered", "4123456789", "1 Acme Way",
@@ -22,7 +22,7 @@ public class InvoiceDocumentBuilderTests
     private static InvoiceResponse Invoice(
         string status, string documentType = "TaxInvoice", string paid = "0.00", string balance = "705.00",
         decimal quantity = 1.5m, string rate = "0.15") => new(
-        Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), status, documentType, "INV-2026-0007",
+        Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), null, status, documentType, "INV-2026-0007",
         new DateOnly(2026, 10, 9), new DateOnly(2026, 10, 9), new DateOnly(2026, 11, 8), rate,
         "613.04", "91.96", "705.00", paid, balance, false,
         [new InvoiceLineResponse(Guid.NewGuid(), "Consulting", quantity, "408.69", "613.04", "Standard", "91.96", "705.00")]);
