@@ -5,6 +5,7 @@ export interface CreateCustomerRequest {
   vatNumber: string | null;
   email: string | null;
   address: string | null;
+  paymentTermsDays: number | null;
 }
 
 // Changing a customer takes the same details as adding one.
@@ -17,6 +18,7 @@ export interface Customer {
   vatNumber: string | null;
   email: string | null;
   address: string | null;
+  paymentTermsDays: number | null;
   isArchived: boolean;
 }
 

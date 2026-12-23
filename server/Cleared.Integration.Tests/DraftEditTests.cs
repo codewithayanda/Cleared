@@ -1,6 +1,7 @@
 using System.Net;
 using System.Net.Http.Json;
 using Cleared.Application.Auditing;
+using Cleared.Application.Customers;
 using Cleared.Application.Invoices;
 
 namespace Cleared.Integration.Tests;
@@ -40,6 +41,22 @@ public class DraftEditTests(ClearedApiFactory factory)
         Assert.Equal("350.00", fetched.Total);
         var listed = await owner.Client.GetFromJsonAsync<List<InvoiceResponse>>("api/v1/invoices", ApiJson.Options);
         Assert.Equal(second.Id, Assert.Single(listed!).CustomerId);
+    }
+
+    [Fact]
+    public async Task A_new_draft_copies_the_customer_payment_terms_for_due_date_prefill()
+    {
+        var owner = await factory.CreateTenantAsync();
+        var customer = await owner.Client.PostJsonAsync<CustomerResponse>(
+            "api/v1/customers",
+            new CreateCustomerRequest("Beta Co", null, null, null, 14));
+
+        var draft = await NewDraftAsync(owner, customer.Id);
+
+        Assert.Equal(14, draft.PaymentTermsDays);
+        var fetched = await owner.Client.GetFromJsonAsync<InvoiceResponse>(
+            $"api/v1/invoices/{draft.Id}", ApiJson.Options);
+        Assert.Equal(14, fetched!.PaymentTermsDays);
     }
 
     [Fact]

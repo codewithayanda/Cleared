@@ -19,7 +19,7 @@ public class CustomerEmailTests(ClearedApiFactory factory)
         var owner = await factory.CreateTenantAsync();
 
         var response = await owner.Client.PostAsJsonAsync(
-            "api/v1/customers", new CreateCustomerRequest("Typo Customer", null, email, null), ApiJson.Options);
+            "api/v1/customers", new CreateCustomerRequest("Typo Customer", null, email, null, null), ApiJson.Options);
         var customers = await owner.Client.GetFromJsonAsync<List<CustomerResponse>>("api/v1/customers", ApiJson.Options);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
@@ -33,7 +33,7 @@ public class CustomerEmailTests(ClearedApiFactory factory)
         var email = new string('a', 400) + "@example.test";
 
         var response = await owner.Client.PostAsJsonAsync(
-            "api/v1/customers", new CreateCustomerRequest("Typo Customer", null, email, null), ApiJson.Options);
+            "api/v1/customers", new CreateCustomerRequest("Typo Customer", null, email, null, null), ApiJson.Options);
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
     }
@@ -47,7 +47,7 @@ public class CustomerEmailTests(ClearedApiFactory factory)
         var owner = await factory.CreateTenantAsync();
 
         var created = await owner.Client.PostJsonAsync<CustomerResponse>(
-            "api/v1/customers", new CreateCustomerRequest("Real Customer", null, email, null));
+            "api/v1/customers", new CreateCustomerRequest("Real Customer", null, email, null, null));
 
         Assert.Equal(email, created.Email);
     }
@@ -58,7 +58,7 @@ public class CustomerEmailTests(ClearedApiFactory factory)
         var owner = await factory.CreateTenantAsync();
 
         var created = await owner.Client.PostJsonAsync<CustomerResponse>(
-            "api/v1/customers", new CreateCustomerRequest("No Email Customer", null, null, null));
+            "api/v1/customers", new CreateCustomerRequest("No Email Customer", null, null, null, null));
 
         Assert.Null(created.Email);
     }

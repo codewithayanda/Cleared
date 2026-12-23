@@ -21,12 +21,11 @@ public sealed class Customer : Entity
     //losing historical data while still indicating that the customer is no longer active.
     public bool IsArchived { get; private set; }
 
-    // Nullable until the payment-terms feature (its own ticket) lets an Owner configure it.
-    // Until then this is always null, and GetCustomerDetailsByIdAsync surfaces that as "not set".
+    // Null means no customer default is configured; zero means payment is due on receipt.
     public int? PaymentTermsDays { get; private set; }
 
     private Customer(
-        Guid id, Guid tenantId, string name, string? vatNumber, string? email, string? address, bool isArchived)
+        Guid id, Guid tenantId, string name, string? vatNumber, string? email, string? address, int? paymentTermsDays, bool isArchived)
         : base(id)
     {
         TenantId = tenantId;
@@ -34,6 +33,7 @@ public sealed class Customer : Entity
         VatNumber = vatNumber;
         Email = email;
         Address = address;
+        PaymentTermsDays = paymentTermsDays;
         IsArchived = isArchived;
     }
 
@@ -45,6 +45,7 @@ public sealed class Customer : Entity
         string? vatNumber = null,
         string? email = null,
         string? address = null,
+        int? paymentTermsDays = null,
         bool isArchived = false)
     {
         if (tenantId == Guid.Empty)
@@ -58,14 +59,15 @@ public sealed class Customer : Entity
         }
 
         RequireValidEmail(email);
+        RequireValidPaymentTermsDays(paymentTermsDays);
 
-        return new Customer(id, tenantId, name, vatNumber, email, address, isArchived)
+        return new Customer(id, tenantId, name, vatNumber, email, address, paymentTermsDays, isArchived)
         {
             CreatedAt = createdAt,
         };
     }
 
-    public void UpdateDetails(string name, string? vatNumber = null, string? email = null, string? address = null)
+    public void UpdateDetails(string name, string? vatNumber = null, string? email = null, string? address = null, int? paymentTermsDays = null)
     {
         if (string.IsNullOrWhiteSpace(name))
         {
@@ -73,22 +75,18 @@ public sealed class Customer : Entity
         }
 
         RequireValidEmail(email);
+        RequireValidPaymentTermsDays(paymentTermsDays);
 
         Name = name;
         VatNumber = vatNumber;
         Email = email;
         Address = address;
+        PaymentTermsDays = paymentTermsDays;
     }
 
-    // Placeholder setter for the not-yet-built payment-terms feature. Nothing calls this yet.
     public void SetPaymentTerms(int? paymentTermsDays)
     {
-        if (paymentTermsDays is < 0)
-        {
-            throw new ArgumentOutOfRangeException(
-                nameof(paymentTermsDays), paymentTermsDays, "Payment terms cannot be a negative number of days.");
-        }
-
+        RequireValidPaymentTermsDays(paymentTermsDays);
         PaymentTermsDays = paymentTermsDays;
     }
 
@@ -117,6 +115,15 @@ public sealed class Customer : Entity
         if (email is not null && !EmailAddressRule.IsValid(email))
         {
             throw new ArgumentException("A customer's email must be a valid email address.", nameof(email));
+        }
+    }
+
+    private static void RequireValidPaymentTermsDays(int? paymentTermsDays)
+    {
+        if (paymentTermsDays is < 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(paymentTermsDays), paymentTermsDays, "Payment terms cannot be a negative number of days.");
         }
     }
 }

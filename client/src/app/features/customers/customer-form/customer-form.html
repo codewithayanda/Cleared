@@ -66,6 +66,28 @@
       />
     </div>
 
+    <fieldset>
+      <legend class="block text-sm font-medium text-steel-700">
+        Payment terms <span class="text-steel-400">(optional)</span>
+      </legend>
+      <div class="mt-2 flex flex-wrap gap-2">
+        @for (option of paymentTermOptions; track option.label) {
+          <label
+            class="cursor-pointer rounded-full border border-steel-200 px-3 py-1.5 text-sm text-steel-700 has-checked:border-gold-500 has-checked:bg-gold-50 has-checked:text-steel-900"
+          >
+            <input
+              class="sr-only"
+              [id]="'paymentTermsDays-' + (option.days ?? 'unset')"
+              type="radio"
+              formControlName="paymentTermsDays"
+              [value]="option.days"
+            />
+            {{ option.label }}
+          </label>
+        }
+      </div>
+    </fieldset>
+
     <div>
       <label for="address" class="block text-sm font-medium text-steel-700"
         >Address <span class="text-steel-400">(optional)</span></label

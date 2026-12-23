@@ -256,6 +256,10 @@ namespace Cleared.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(30)")
                         .HasColumnName("number");
 
+                    b.Property<int?>("PaymentTermsDays")
+                        .HasColumnType("integer")
+                        .HasColumnName("payment_terms_days");
+
                     b.Property<string>("Status")
                         .IsRequired()
                         .HasMaxLength(20)

@@ -8,6 +8,7 @@ public sealed class Invoice : Entity
 
     public Guid TenantId { get; }
     public Guid CustomerId { get; private set; }
+    public int? PaymentTermsDays { get; private set; }
     public DateTimeOffset CreatedAt { get; private set; }
     public InvoiceStatus Status { get; private set; }
     public string? Number { get; private set; }
@@ -72,7 +73,8 @@ public sealed class Invoice : Entity
         Status = InvoiceStatus.Draft;
     }
 
-    public static Invoice CreateDraft(Guid id, Guid tenantId, Guid customerId, DateTimeOffset createdAt)
+    public static Invoice CreateDraft(
+        Guid id, Guid tenantId, Guid customerId, DateTimeOffset createdAt, int? paymentTermsDays = null)
     {
         if (tenantId == Guid.Empty)
         {
@@ -89,7 +91,12 @@ public sealed class Invoice : Entity
             throw new ArgumentException("An invoice must record when it was created.", nameof(createdAt));
         }
 
-        return new Invoice(id, tenantId, customerId) { CreatedAt = createdAt };
+        ValidatePaymentTermsDays(paymentTermsDays);
+        return new Invoice(id, tenantId, customerId)
+        {
+            CreatedAt = createdAt,
+            PaymentTermsDays = paymentTermsDays,
+        };
     }
 
     public void AddLine(Guid lineId, string description, decimal quantity, Money unitPrice, VatTreatment vatTreatment)
@@ -123,7 +130,7 @@ public sealed class Invoice : Entity
 
     // Replaces the customer and every line at once, because the form sends them as a whole. Every line
     // is built before anything changes, so if one is refused the draft stays exactly as it was.
-    public void Revise(Guid customerId, IReadOnlyList<DraftLine> lines)
+    public void Revise(Guid customerId, IReadOnlyList<DraftLine> lines, int? paymentTermsDays = null)
     {
         if (Status != InvoiceStatus.Draft)
         {
@@ -135,12 +142,14 @@ public sealed class Invoice : Entity
             throw new ArgumentException("An invoice must have a customer.", nameof(customerId));
         }
 
+        ValidatePaymentTermsDays(paymentTermsDays);
         var replacements = lines
             .Select((l, index) =>
                 InvoiceLineItem.Create(l.Id, Id, index, l.Description, l.Quantity, l.UnitPrice, l.VatTreatment))
             .ToList();
 
         CustomerId = customerId;
+        PaymentTermsDays = paymentTermsDays;
         _lines.Clear();
         _lines.AddRange(replacements);
     }
@@ -259,4 +268,13 @@ public sealed class Invoice : Entity
         Status is InvoiceStatus.Issued or InvoiceStatus.PartiallyPaid
         && DueDate is { } dueDate
         && dueDate < today;
+
+    private static void ValidatePaymentTermsDays(int? paymentTermsDays)
+    {
+        if (paymentTermsDays is < 0)
+        {
+            throw new ArgumentOutOfRangeException(
+                nameof(paymentTermsDays), paymentTermsDays, "Payment terms cannot be a negative number of days.");
+        }
+    }
 }

@@ -68,7 +68,7 @@ export class InvoiceDetail {
 
   protected readonly issueForm = this.fb.nonNullable.group({
     issueDate: [today(), Validators.required],
-    dueDate: [in30Days(), Validators.required],
+    dueDate: [inDays(30), Validators.required],
   });
 
   protected readonly paymentForm = this.fb.nonNullable.group({
@@ -87,6 +87,12 @@ export class InvoiceDetail {
     this.invoiceService.getById(id).subscribe({
       next: (invoice) => {
         this.invoice.set(invoice);
+        if (invoice.status === 'Draft') {
+          this.issueForm.setValue({
+            issueDate: today(),
+            dueDate: inDays(invoice.paymentTermsDays ?? 30),
+          });
+        }
         this.loading.set(false);
 
         // A draft can't have payments, so skip the call rather than render an empty table.
@@ -233,8 +239,8 @@ function today(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-function in30Days(): string {
+function inDays(days: number): string {
   const date = new Date();
-  date.setDate(date.getDate() + 30);
+  date.setDate(date.getDate() + days);
   return date.toISOString().slice(0, 10);
 }

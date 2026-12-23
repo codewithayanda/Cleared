@@ -13,6 +13,7 @@ internal static class InvoiceMapper
         invoice.Id,
         invoice.TenantId,
         invoice.CustomerId,
+        invoice.PaymentTermsDays,
         invoice.Status.ToString(),
         invoice.DocumentType?.ToString(),
         invoice.Number,

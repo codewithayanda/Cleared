@@ -6,7 +6,13 @@ import { IDEMPOTENCY_HEADER } from '@core/utils/idempotency-key';
 import { CustomerService } from './customer.service';
 
 const URL = `${environment.apiUrl}/customers`;
-const DETAILS = { name: 'Beta Co', vatNumber: null, email: null, address: '1 Main Road' };
+const DETAILS = {
+  name: 'Beta Co',
+  vatNumber: null,
+  email: null,
+  address: '1 Main Road',
+  paymentTermsDays: null,
+};
 
 describe('CustomerService', () => {
   let service: CustomerService;

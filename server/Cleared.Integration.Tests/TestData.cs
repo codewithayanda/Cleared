@@ -31,7 +31,7 @@ public static class TestData
 
     public static Task<CustomerResponse> CreateCustomerAsync(this HttpClient client, string name) =>
         client.PostJsonAsync<CustomerResponse>(
-            "api/v1/customers", new CreateCustomerRequest(name, null, "ap@example.test", "1 Main Road, Cape Town"));
+            "api/v1/customers", new CreateCustomerRequest(name, null, "ap@example.test", "1 Main Road, Cape Town", null));
 
     // Setup calls fail with the response body, not just a status code.
     public static async Task<T> PutJsonAsync<T>(this HttpClient client, string url, object? body = null)

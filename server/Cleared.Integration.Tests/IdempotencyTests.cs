@@ -14,9 +14,9 @@ namespace Cleared.Integration.Tests;
 [Collection(ApiCollection.Name)]
 public class IdempotencyTests(ClearedApiFactory factory)
 {
-    private const string KeyHeader = "Idempotency-Key";
-    private const string ReplayedHeader = "Idempotent-Replayed";
-    private const int Callers = 12;
+    private const string _keyHeader = "Idempotency-Key";
+    private const string _replayedHeader = "Idempotent-Replayed";
+    private const int _callers = 12;
 
     public static IEnumerable<object[]> MoneyMovingPosts() =>
         IsolationCases.All.Where(c => c.Method == HttpMethod.Post).Select(c => new object[] { c.Endpoint });
@@ -68,7 +68,7 @@ public class IdempotencyTests(ClearedApiFactory factory)
     public async Task Repeating_a_customer_create_makes_one_customer()
     {
         var owner = await factory.CreateTenantAsync();
-        var request = new CreateCustomerRequest("Twice Co", null, "ap@twice.test", "1 Main Road");
+        var request = new CreateCustomerRequest("Twice Co", null, "ap@twice.test", "1 Main Road", null);
         var key = Guid.NewGuid();
 
         using var first = await owner.Client.SendAsync(Post("api/v1/customers", request, key));
@@ -129,7 +129,7 @@ public class IdempotencyTests(ClearedApiFactory factory)
         var payment = new RecordPaymentRequest("100.00", TestData.Today, null);
         var key = Guid.NewGuid();
 
-        var responses = await ConcurrentCalls.FireAsync(Callers, () => owner.Client.SendAsync(Post(url, payment, key)));
+        var responses = await ConcurrentCalls.FireAsync(_callers, () => owner.Client.SendAsync(Post(url, payment, key)));
 
         Assert.All(responses, r => Assert.Equal(HttpStatusCode.Created, r.StatusCode));
         var bodies = await Task.WhenAll(responses.Select(r => r.Content.ReadAsStringAsync()));
@@ -149,7 +149,7 @@ public class IdempotencyTests(ClearedApiFactory factory)
         var key = Guid.NewGuid();
 
         var responses = await ConcurrentCalls.FireAsync(
-            Callers, () => owner.Client.SendAsync(Post(url, TestData.IssueToday(), key)));
+            _callers, () => owner.Client.SendAsync(Post(url, TestData.IssueToday(), key)));
 
         Assert.All(responses, r => Assert.Equal(HttpStatusCode.OK, r.StatusCode));
         var bodies = await Task.WhenAll(responses.Select(r => r.Content.ReadAsStringAsync()));
@@ -220,7 +220,7 @@ public class IdempotencyTests(ClearedApiFactory factory)
         using var missing = isolationCase.CreateRequest(world);
         missing.Headers.Add(IdempotencyKeyHandler.WithoutKeyHeader, "1");
         using var malformed = isolationCase.CreateRequest(world);
-        malformed.Headers.Add(KeyHeader, "not-a-guid");
+        malformed.Headers.Add(_keyHeader, "not-a-guid");
 
         using var missingResponse = await world.Owner.Client.SendAsync(missing);
         using var malformedResponse = await world.Owner.Client.SendAsync(malformed);
@@ -275,9 +275,9 @@ public class IdempotencyTests(ClearedApiFactory factory)
         var key = Guid.NewGuid();
 
         using var forAlpha = await alpha.Client.SendAsync(
-            Post("api/v1/customers", new CreateCustomerRequest("Alpha Co", null, null, null), key));
+            Post("api/v1/customers", new CreateCustomerRequest("Alpha Co", null, null, null, null), key));
         using var forBeta = await beta.Client.SendAsync(
-            Post("api/v1/customers", new CreateCustomerRequest("Beta Co", null, null, null), key));
+            Post("api/v1/customers", new CreateCustomerRequest("Beta Co", null, null, null, null), key));
 
         Assert.Equal(HttpStatusCode.Created, forAlpha.StatusCode);
         Assert.Equal(HttpStatusCode.Created, forBeta.StatusCode);
@@ -303,7 +303,7 @@ public class IdempotencyTests(ClearedApiFactory factory)
         await InsertKeyAsync(owner.TenantId, recentKey, DateTimeOffset.UtcNow.AddHours(-1));
 
         using var response = await owner.Client.SendAsync(
-            Post("api/v1/customers", new CreateCustomerRequest("Purge Co", null, null, null), Guid.NewGuid()));
+            Post("api/v1/customers", new CreateCustomerRequest("Purge Co", null, null, null, null), Guid.NewGuid()));
 
         Assert.Equal(HttpStatusCode.Created, response.StatusCode);
         Assert.False(await KeyExistsAsync(owner.TenantId, oldKey));
@@ -324,13 +324,13 @@ public class IdempotencyTests(ClearedApiFactory factory)
         {
             Content = JsonContent.Create(body, body.GetType(), options: ApiJson.Options),
         };
-        request.Headers.Add(KeyHeader, key.ToString());
+        request.Headers.Add(_keyHeader, key.ToString());
 
         return request;
     }
 
     private static bool WasReplayed(HttpResponseMessage response) =>
-        response.Headers.TryGetValues(ReplayedHeader, out var values) && values.Contains("true");
+        response.Headers.TryGetValues(_replayedHeader, out var values) && values.Contains("true");
 
     private static async Task<List<PaymentResponse>> PaymentsAsync(TestTenant owner, InvoiceResponse invoice) =>
         (await owner.Client.GetFromJsonAsync<List<PaymentResponse>>(

@@ -31,7 +31,10 @@ describe('requests that create or move money', () => {
 
   it('sends the key when creating a customer', () => {
     TestBed.inject(CustomerService)
-      .create({ name: 'Acme', email: null, vatNumber: null, address: null }, KEY)
+      .create(
+        { name: 'Acme', email: null, vatNumber: null, address: null, paymentTermsDays: null },
+        KEY,
+      )
       .subscribe();
 
     expectKeyedPost(`${environment.apiUrl}/customers`);

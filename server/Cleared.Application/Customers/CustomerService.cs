@@ -20,7 +20,7 @@ public sealed class CustomerService(
     {
         var customer = Customer.Create(
             Guid.NewGuid(), tenantId, request.Name, DateTimeOffset.UtcNow,
-            request.VatNumber, request.Email, request.Address);
+            request.VatNumber, request.Email, request.Address, request.PaymentTermsDays);
 
         await customerRepository.AddAsync(customer, cancellationToken);
         await unitOfWork.SaveChangesAsync(cancellationToken);
@@ -53,7 +53,8 @@ public sealed class CustomerService(
             return null;
         }
 
-        customer.UpdateDetails(request.Name, request.VatNumber, request.Email, request.Address);
+        customer.UpdateDetails(
+            request.Name, request.VatNumber, request.Email, request.Address, request.PaymentTermsDays);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return CustomerMapper.ToResponse(customer);

@@ -46,7 +46,7 @@ public class CustomerServiceTests
         var response = await CreateService().GetAsync(_tenantId, customer.Id, CancellationToken.None);
 
         Assert.Equal(new CustomerResponse(
-            customer.Id, _tenantId, "Beta Co", "4987654321", "ap@beta.test", "1 Main Road, Cape Town", false), response);
+            customer.Id, _tenantId, "Beta Co", "4987654321", "ap@beta.test", "1 Main Road, Cape Town", null, false), response);
     }
 
     [Fact]
@@ -68,7 +68,7 @@ public class CustomerServiceTests
         var response = await CreateService().UpdateAsync(_tenantId, customer.Id, request, CancellationToken.None);
 
         Assert.Equal(new CustomerResponse(
-            customer.Id, _tenantId, "Gamma Ltd", "4111111111", "accounts@gamma.test", "9 High Street", false), response);
+            customer.Id, _tenantId, "Gamma Ltd", "4111111111", "accounts@gamma.test", "9 High Street", null, false), response);
         var stored = await StoredAsync(customer);
         Assert.Equal("Gamma Ltd", stored.Name);
         Assert.Equal("9 High Street", stored.Address);
@@ -189,7 +189,7 @@ public class CustomerServiceTests
 
     private static readonly CustomerDetails _customerDetails = new("Beta Co", "1 Main Road, Cape Town", "4987654321");
     private static readonly SupplierDetails _supplierDetails = new("Acme Ltd", null, "1 Acme Way", "4123456789");
-    private const decimal StandardRate = 0.15m;
+    private const decimal _standardRate = 0.15m;
 
     private Invoice SeedIssuedInvoice(
         Guid customerId, DateOnly issueDate, DateOnly dueDate, decimal unitPrice, DateTimeOffset? createdAt = null)
@@ -197,7 +197,7 @@ public class CustomerServiceTests
         var invoice = Invoice.CreateDraft(Guid.NewGuid(), _tenantId, customerId, createdAt ?? _now);
         invoice.AddLine(Guid.NewGuid(), "Item", 1m, Money.Zar(unitPrice), VatTreatment.NotApplicable);
         invoice.Issue(
-            $"INV-{invoice.Id:N}", issueDate, issueDate, dueDate, DocumentType.TaxInvoice, StandardRate,
+            $"INV-{invoice.Id:N}", issueDate, issueDate, dueDate, DocumentType.TaxInvoice, _standardRate,
             _customerDetails, _supplierDetails);
         _invoiceRepository.Seed(invoice);
         return invoice;
