@@ -21,6 +21,10 @@ public enum Blocked
 
     // 2xx, but the response and the effect are the intruder's own.
     OwnTenantOnly,
+
+    // 200, with figures worked out from the intruder's own data, which carry no tenant id to
+    // check. VatPeriodTests proves the figures leave out the other tenant's invoices.
+    OwnFiguresOnly,
 }
 
 // One entry per tenant-scoped endpoint. Route is the template exactly as the routing table
@@ -108,5 +112,6 @@ public static class IsolationCases
         new(
             HttpMethod.Put, "api/v1/tenants/me/vat-category", Blocked.OwnTenantOnly,
             Body: _ => new UpdateVatCategoryRequest(null)),
+        new(HttpMethod.Get, "api/v1/vat/periods/current", Blocked.OwnFiguresOnly),
     ];
 }

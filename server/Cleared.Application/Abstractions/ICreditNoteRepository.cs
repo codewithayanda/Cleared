@@ -8,4 +8,7 @@ public interface ICreditNoteRepository
 
     Task<IReadOnlyList<CreditNote>> ListByInvoiceIdAsync(
         Guid tenantId, Guid invoiceId, CancellationToken cancellationToken);
+
+    Task<IReadOnlyList<CreditNote>> ListIssuedBetweenAsync(
+        Guid tenantId, DateOnly from, DateOnly to, CancellationToken cancellationToken);
 }

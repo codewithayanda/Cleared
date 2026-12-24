@@ -11,6 +11,7 @@ using Cleared.Application.Idempotency;
 using Cleared.Application.Invoices;
 using Cleared.Application.Payments;
 using Cleared.Application.Tenants;
+using Cleared.Application.Vat;
 using Cleared.Domain.Common;
 using Cleared.Infrastructure;
 using Cleared.Infrastructure.Documents;
@@ -159,6 +160,7 @@ builder.Services.AddScoped<PaymentService>();
 builder.Services.AddScoped<AuditLogService>();
 builder.Services.AddScoped<CustomerService>();
 builder.Services.AddScoped<RegisterTenantService>();
+builder.Services.AddScoped<VatService>();
 
 var app = builder.Build();
 

@@ -74,6 +74,15 @@ internal sealed class FakeInvoiceRepository : IInvoiceRepository
             .OrderByDescending(i => i.CreatedAt)
             .ThenByDescending(i => i.Id)
             .ToList());
+
+    public Task<IReadOnlyList<Invoice>> ListIssuedBetweenAsync(
+        Guid tenantId, DateOnly from, DateOnly to, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<Invoice>>(_invoices.Values
+            .Where(i => i.TenantId == tenantId
+                && i.Status != InvoiceStatus.Draft
+                && i.IssueDate >= from
+                && i.IssueDate <= to)
+            .ToList());
 }
 
 // Nothing to wait for in a single-threaded test. Answers like the real lock: true only for
@@ -98,6 +107,12 @@ internal sealed class FakeCreditNoteRepository : ICreditNoteRepository
         Guid tenantId, Guid invoiceId, CancellationToken cancellationToken) =>
         Task.FromResult<IReadOnlyList<CreditNote>>(
             _creditNotes.Where(cn => cn.TenantId == tenantId && cn.InvoiceId == invoiceId).ToList());
+
+    public Task<IReadOnlyList<CreditNote>> ListIssuedBetweenAsync(
+        Guid tenantId, DateOnly from, DateOnly to, CancellationToken cancellationToken) =>
+        Task.FromResult<IReadOnlyList<CreditNote>>(_creditNotes
+            .Where(cn => cn.TenantId == tenantId && cn.IssueDate >= from && cn.IssueDate <= to)
+            .ToList());
 }
 
 internal sealed class FakeVatRateRepository(decimal rate = 0.15m) : IVatRateRepository

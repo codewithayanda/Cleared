@@ -15,4 +15,8 @@ public interface IInvoiceRepository
     Task<IReadOnlyList<Invoice>> ListAsync(Guid tenantId, CancellationToken cancellationToken);
 
     Task<List<Invoice>> GetAllCustomerInvoicesByIdAsync(Guid tenantId, Guid customerId, CancellationToken cancellationToken);
+
+    // Every invoice that is past Draft, cancelled ones included, with an issue date from 'from' to 'to'.
+    Task<IReadOnlyList<Invoice>> ListIssuedBetweenAsync(
+        Guid tenantId, DateOnly from, DateOnly to, CancellationToken cancellationToken);
 }
