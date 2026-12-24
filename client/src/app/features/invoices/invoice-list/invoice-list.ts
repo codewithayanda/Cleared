@@ -13,7 +13,6 @@ import { FormControl, ReactiveFormsModule } from '@angular/forms';
   templateUrl: './invoice-list.html',
 })
 export class InvoiceList {
-  protected readonly searchByNumber = new FormControl('');
   protected readonly overdueOnly = new FormControl(false, { nonNullable: true });
   private readonly invoiceService = inject(InvoiceService);
 
@@ -33,22 +32,7 @@ export class InvoiceList {
     });
   }
 
-  filterInvoices(invoices: Invoice[], searchTerm: string | null, overdueOnly = false) {
-    const wanted = overdueOnly ? invoices.filter((invoice) => invoice.isOverdue) : invoices;
-
-    if (searchTerm) {
-      return wanted.filter((invoice) =>
-        invoice.number?.toLowerCase().includes(searchTerm.toLowerCase()),
-      );
-    }
-    return wanted;
-  }
-
-  // Says why the table is empty, so an empty filter is not mistaken for no invoices at all.
-  protected emptyMessage(overdueOnly: boolean, searchTerm: string | null): string {
-    if (overdueOnly) {
-      return searchTerm ? 'No overdue invoices match your search.' : 'No overdue invoices.';
-    }
-    return 'No invoices match your search.';
+  filterInvoices(invoices: Invoice[], overdueOnly = false) {
+    return overdueOnly ? invoices.filter((invoice) => invoice.isOverdue) : invoices;
   }
 }

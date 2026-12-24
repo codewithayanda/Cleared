@@ -10,6 +10,7 @@ internal static class TenantMapper
         tenant.TradingName,
         tenant.VatStatus.ToString(),
         tenant.VatNumber,
+        tenant.VatCategory?.ToString(),
         tenant.Address,
         tenant.BankName,
         tenant.BankAccountNumber,

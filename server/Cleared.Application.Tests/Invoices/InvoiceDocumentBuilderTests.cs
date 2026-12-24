@@ -15,7 +15,7 @@ public class InvoiceDocumentBuilderTests
         new(Guid.NewGuid(), Guid.NewGuid(), "Beta Co", null, null, "1 Main Road", null, IsArchived: false);
 
     private static TenantResponse Tenant(bool bankDetails = true) => new(
-        Guid.NewGuid(), "Acme Ltd", null, "Registered", "4123456789", "1 Acme Way",
+        Guid.NewGuid(), "Acme Ltd", null, "Registered", "4123456789", null, "1 Acme Way",
         bankDetails ? "FNB" : null, bankDetails ? "62123456789" : null, bankDetails ? "250655" : null);
 
     // R705.00 with VAT at 15%, which is 613.04 and 91.96.

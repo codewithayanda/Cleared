@@ -1,9 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { WritableSignal, signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
+import { provideRouter } from '@angular/router';
 import { Subject, of } from 'rxjs';
 import { Account } from '@core/models/auth.model';
-import { TenantResponse } from '@core/models/tenant.model';
+import { TenantResponse, UpdateVatCategoryRequest } from '@core/models/tenant.model';
 import { AccountService } from '@core/services/account.service';
 import { TenantService } from '@core/services/tenant.service';
 import { CompanySettings } from './company-settings';
@@ -14,11 +15,14 @@ const tenant: TenantResponse = {
   tradingName: null,
   vatStatus: 'NotRegistered',
   vatNumber: null,
+  vatCategory: null,
   address: '1 Main Road',
   bankName: null,
   bankAccountNumber: null,
   bankBranchCode: null,
 };
+
+const vatVendor: TenantResponse = { ...tenant, vatStatus: 'Registered', vatNumber: '4123456789' };
 
 const refusedForEmail = () =>
   new HttpErrorResponse({ status: 403, error: { code: 'email_not_verified' } });
@@ -26,20 +30,30 @@ const refusedForEmail = () =>
 describe('CompanySettings', () => {
   let account: WritableSignal<Account | null>;
   let update: Subject<TenantResponse>;
+  let mine: TenantResponse;
+  let vatCategoryUpdate: Subject<TenantResponse>;
+  let vatCategorySent: UpdateVatCategoryRequest | undefined;
 
   beforeEach(() => {
     account = signal<Account | null>(null);
+    mine = tenant;
+    vatCategorySent = undefined;
     TestBed.configureTestingModule({
       imports: [CompanySettings],
       providers: [
         {
           provide: TenantService,
           useValue: {
-            getMine: () => of(tenant),
+            getMine: () => of(mine),
             updateProfile: () => (update = new Subject<TenantResponse>()),
+            updateVatCategory: (request: UpdateVatCategoryRequest) => {
+              vatCategorySent = request;
+              return (vatCategoryUpdate = new Subject<TenantResponse>());
+            },
           },
         },
         { provide: AccountService, useValue: { account } },
+        provideRouter([]),
       ],
     });
   });
@@ -50,6 +64,10 @@ describe('CompanySettings', () => {
     const element = fixture.nativeElement as HTMLElement;
 
     const save = () => {
+      const address = element.querySelector<HTMLTextAreaElement>('#address')!;
+      address.value = '2 Long Street';
+      address.dispatchEvent(new Event('input'));
+      fixture.detectChanges();
       element.querySelector<HTMLButtonElement>('button[type="submit"]')!.click();
       fixture.detectChanges();
     };
@@ -120,5 +138,70 @@ describe('CompanySettings', () => {
     save();
 
     expect(text()).not.toContain('Could not save');
+  });
+
+  describe('VAT category', () => {
+    function renderVatVendor(stored: TenantResponse = vatVendor) {
+      mine = stored;
+      const rendered = render();
+      const element = rendered.fixture.nativeElement as HTMLElement;
+      const saveCategory = () => {
+        element
+          .querySelector<HTMLButtonElement>(
+            'section[aria-labelledby="vat-category-heading"] button',
+          )!
+          .click();
+        rendered.fixture.detectChanges();
+      };
+      const choose = (category: string) => {
+        element.querySelector<HTMLInputElement>(`#vatCategory-${category}`)!.click();
+        rendered.fixture.detectChanges();
+      };
+      return { ...rendered, element, saveCategory, choose };
+    }
+
+    it('is not offered to a business that is not VAT registered', () => {
+      const { text } = render();
+
+      expect(text()).not.toContain('VAT category');
+    });
+
+    it('shows a stored category read-only until the person chooses to change it', () => {
+      const { fixture, element, text } = renderVatVendor({ ...vatVendor, vatCategory: 'B' });
+
+      expect(text()).toContain('Category B · Set by SARS');
+      expect(element.querySelector('#vatCategory-B')).toBeNull();
+
+      element
+        .querySelector<HTMLButtonElement>('section[aria-labelledby="vat-category-heading"] button')!
+        .click();
+      fixture.detectChanges();
+
+      expect(element.querySelector<HTMLInputElement>('#vatCategory-B')!.checked).toBe(true);
+    });
+
+    it('saves the chosen category and says so', () => {
+      const { fixture, choose, saveCategory, text } = renderVatVendor();
+
+      choose('A');
+      saveCategory();
+      vatCategoryUpdate.next({ ...vatVendor, vatCategory: 'A' });
+      vatCategoryUpdate.complete();
+      fixture.detectChanges();
+
+      expect(vatCategorySent).toEqual({ vatCategory: 'A' });
+      expect(text()).toContain('Saved.');
+    });
+
+    it('says plainly when the category could not be saved', () => {
+      const { fixture, choose, saveCategory, text } = renderVatVendor();
+
+      choose('B');
+      saveCategory();
+      vatCategoryUpdate.error(new HttpErrorResponse({ status: 500 }));
+      fixture.detectChanges();
+
+      expect(text()).toContain('Could not save the VAT category');
+    });
   });
 });

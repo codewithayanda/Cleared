@@ -27,4 +27,14 @@ public sealed class TenantsController(RegisterTenantService registerTenantServic
 
         return tenant is null ? NotFound() : Ok(tenant);
     }
+
+    [HttpPut("me/vat-category")]
+    public async Task<ActionResult<TenantResponse>> UpdateMyVatCategory(
+        UpdateVatCategoryRequest request, CancellationToken cancellationToken)
+    {
+        var tenant = await registerTenantService.ChangeVatCategoryAsync(
+            tenantContext.TenantId, request, cancellationToken);
+
+        return tenant is null ? NotFound() : Ok(tenant);
+    }
 }

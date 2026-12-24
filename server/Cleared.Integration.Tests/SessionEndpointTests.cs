@@ -110,7 +110,7 @@ public class SessionEndpointTests(ClearedApiFactory factory)
         {
             Content = JsonContent.Create(
                 new RegisterRequest(
-                    new RegisterTenantRequest("Cross Site Co", VatStatus.NotRegistered, null, null),
+                    new RegisterTenantRequest("Cross Site Co", VatStatus.NotRegistered, null, null, null),
                     $"cross-{Guid.NewGuid():N}@example.test",
                     SessionTestSupport.StrongPassword),
                 options: ApiJson.Options),

@@ -33,7 +33,7 @@ public class InvoiceServiceTests
 
     private Guid SeedTenant(VatStatus vatStatus, string? vatNumber = "4123456789", string? address = "1 Acme Way, Johannesburg")
     {
-        var tenant = Tenant.Register(Guid.NewGuid(), "Acme Ltd", vatStatus, vatNumber, _now, address: address);
+        var tenant = Tenant.Register(Guid.NewGuid(), "Acme Ltd", vatStatus, vatNumber, null, _now, address: address);
         _tenantRepository.Seed(tenant);
         return tenant.Id;
     }

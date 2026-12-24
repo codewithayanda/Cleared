@@ -18,7 +18,7 @@ public class RegisterTenantServiceTests
     private static Task<TenantResponse> RegisterWithBankDetailsAsync(RegisterTenantService service) =>
         service.RegisterAsync(
             new RegisterTenantRequest(
-                "Acme Ltd", VatStatus.NotRegistered, null, null,
+                "Acme Ltd", VatStatus.NotRegistered, null, null, null,
                 Address: "1 Main Road", BankName: "FNB", BankAccountNumber: "123", BankBranchCode: "250655"),
             CancellationToken.None);
 
@@ -27,7 +27,7 @@ public class RegisterTenantServiceTests
     {
         var service = CreateService();
         var request = new RegisterTenantRequest(
-            "Acme Ltd", VatStatus.NotRegistered, null, null,
+            "Acme Ltd", VatStatus.NotRegistered, null, null, null,
             Address: "1 Main Road, Cape Town", BankName: "FNB", BankAccountNumber: "123", BankBranchCode: "250655");
 
         var response = await service.RegisterAsync(request, CancellationToken.None);
@@ -62,7 +62,7 @@ public class RegisterTenantServiceTests
     {
         var service = CreateService();
         var registered = await service.RegisterAsync(
-            new RegisterTenantRequest("Acme Ltd", VatStatus.NotRegistered, null, null), CancellationToken.None);
+            new RegisterTenantRequest("Acme Ltd", VatStatus.NotRegistered, null, null, null), CancellationToken.None);
 
         var updated = await service.UpdateProfileAsync(
             registered.Id,
@@ -98,7 +98,7 @@ public class RegisterTenantServiceTests
     {
         var service = CreateService(emailConfirmed: false);
         var registered = await service.RegisterAsync(
-            new RegisterTenantRequest("Acme Ltd", VatStatus.NotRegistered, null, null), CancellationToken.None);
+            new RegisterTenantRequest("Acme Ltd", VatStatus.NotRegistered, null, null, null), CancellationToken.None);
 
         await Assert.ThrowsAsync<EmailNotVerifiedException>(() => service.UpdateProfileAsync(
             registered.Id, new UpdateTenantProfileRequest(null, "FNB", "123", "250655"), CancellationToken.None));
@@ -140,11 +140,38 @@ public class RegisterTenantServiceTests
     {
         var service = CreateService(emailConfirmed: false);
         var registered = await service.RegisterAsync(
-            new RegisterTenantRequest("Acme Ltd", VatStatus.NotRegistered, null, null), CancellationToken.None);
+            new RegisterTenantRequest("Acme Ltd", VatStatus.NotRegistered, null, null, null), CancellationToken.None);
 
         var updated = await service.UpdateProfileAsync(
             registered.Id, new UpdateTenantProfileRequest("1 Main Road", empty, empty, empty), CancellationToken.None);
 
         Assert.NotNull(updated);
+    }
+
+    [Fact]
+    public async Task ChangeVatCategoryAsync_RegisteredTenant_PersistsAndReturnsIt()
+    {
+        var service = CreateService();
+        var registered = await service.RegisterAsync(
+            new RegisterTenantRequest("Acme Ltd", VatStatus.Registered, "4123456789", null, null),
+            CancellationToken.None);
+
+        var updated = await service.ChangeVatCategoryAsync(
+            registered.Id, new UpdateVatCategoryRequest(VatCategory.B), CancellationToken.None);
+
+        Assert.Equal("B", updated!.VatCategory);
+        var refetched = await service.GetByIdAsync(registered.Id, CancellationToken.None);
+        Assert.Equal("B", refetched!.VatCategory);
+    }
+
+    [Fact]
+    public async Task ChangeVatCategoryAsync_UnknownTenant_ReturnsNull()
+    {
+        var service = CreateService();
+
+        var result = await service.ChangeVatCategoryAsync(
+            Guid.NewGuid(), new UpdateVatCategoryRequest(VatCategory.A), CancellationToken.None);
+
+        Assert.Null(result);
     }
 }

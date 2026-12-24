@@ -250,7 +250,7 @@ public sealed class InvoiceService(
         invoice.IssuedBy is { } issuedBy
             ? new TenantResponse(
                 tenant.Id, issuedBy.CompanyName, issuedBy.TradingName, tenant.VatStatus.ToString(),
-                issuedBy.VatNumber, issuedBy.Address, tenant.BankName, tenant.BankAccountNumber,
+                issuedBy.VatNumber, tenant.VatCategory?.ToString(), issuedBy.Address, tenant.BankName, tenant.BankAccountNumber,
                 tenant.BankBranchCode)
             : TenantMapper.ToResponse(tenant);
 

@@ -105,5 +105,8 @@ public static class IsolationCases
         new(
             HttpMethod.Put, "api/v1/tenants/me", Blocked.OwnTenantOnly,
             Body: _ => new UpdateTenantProfileRequest("1 Intruder Street", "Intruder Bank", "000111", "222333")),
+        new(
+            HttpMethod.Put, "api/v1/tenants/me/vat-category", Blocked.OwnTenantOnly,
+            Body: _ => new UpdateVatCategoryRequest(null)),
     ];
 }

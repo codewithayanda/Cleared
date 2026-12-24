@@ -21,7 +21,7 @@ public static class ApiJson
 
 public static class ClearedApiFactoryExtensions
 {
-    private const string Password = "Integration-Tests-1!";
+    private const string _password = "Integration-Tests-1!";
 
     // Redirects stay off so an unexpected 3xx fails a test instead of being followed. Cookies stay
     // off too: a test passes the refresh cookie by hand, so it knows exactly what each request carried.
@@ -40,7 +40,7 @@ public static class ClearedApiFactoryExtensions
         var response = await anonymous.PostAsJsonAsync(
             "/api/v1/auth/register",
             new RegisterRequest(
-                new RegisterTenantRequest($"Test Co {suffix}", VatStatus.NotRegistered, null, null), email, Password),
+                new RegisterTenantRequest($"Test Co {suffix}", VatStatus.NotRegistered, null, null, null), email, _password),
             ApiJson.Options);
         response.EnsureSuccessStatusCode();
         var auth = (await response.Content.ReadFromJsonAsync<AuthResponse>(ApiJson.Options))!;
@@ -57,6 +57,6 @@ public static class ClearedApiFactoryExtensions
         client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", auth.AccessToken);
         var tenant = (await client.GetFromJsonAsync<TenantResponse>("/api/v1/tenants/me", ApiJson.Options))!;
 
-        return new TestTenant(tenant.Id, email, Password, client);
+        return new TestTenant(tenant.Id, email, _password, client);
     }
 }

@@ -167,6 +167,21 @@
   </aside>
 
   <main class="flex-1 overflow-y-auto">
+    <header
+      class="sticky top-0 z-10 flex h-14 items-center justify-between gap-4 border-b border-steel-200 bg-white/90 px-8 backdrop-blur"
+    >
+      <app-search-bar
+        class="w-full max-w-[340px]"
+        label="Search invoices and customers"
+        placeholder="Search invoices, customers"
+      />
+      <a
+        routerLink="/invoices/new"
+        class="inline-flex h-9 flex-shrink-0 items-center rounded-md bg-gold-600 px-4 text-sm font-medium text-white shadow-sm transition-colors hover:bg-gold-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold-700"
+      >
+        New invoice
+      </a>
+    </header>
     <div class="mx-auto max-w-[120rem] px-8 py-8">
       <app-verify-email-banner />
       <router-outlet />

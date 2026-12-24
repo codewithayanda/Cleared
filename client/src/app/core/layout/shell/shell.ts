@@ -2,13 +2,22 @@ import { ChangeDetectionStrategy, Component, DestroyRef, inject, signal } from '
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { AuthService } from '@core/services/auth.service';
 import { IdleService } from '@core/services/idle.service';
+import { SearchBar } from '@shared/components/search-bar/search-bar';
 import { IdleWarning } from '../idle-warning/idle-warning';
 import { Toasts } from '../toasts/toasts';
 import { VerifyEmailBanner } from '../verify-email-banner/verify-email-banner';
 
 @Component({
   selector: 'app-shell',
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, VerifyEmailBanner, IdleWarning, Toasts],
+  imports: [
+    RouterOutlet,
+    RouterLink,
+    RouterLinkActive,
+    VerifyEmailBanner,
+    IdleWarning,
+    Toasts,
+    SearchBar,
+  ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './shell.html',
 })

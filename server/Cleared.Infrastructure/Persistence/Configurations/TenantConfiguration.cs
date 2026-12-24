@@ -24,6 +24,9 @@ public sealed class TenantConfiguration : IEntityTypeConfiguration<Tenant>
             .HasConversion<string>()
             .HasMaxLength(20);
 
+        builder.Property(t => t.VatCategory)
+            .HasConversion<string>();
+
         builder.Property(t => t.Address)
             .HasMaxLength(500);
 
