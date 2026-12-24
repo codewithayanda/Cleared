@@ -13,7 +13,7 @@ public sealed class RegisterTenantService(
     public async Task<TenantResponse> RegisterAsync(RegisterTenantRequest request, CancellationToken cancellationToken)
     {
         var tenant = Tenant.Register(
-            Guid.NewGuid(), request.CompanyName, request.VatStatus, request.VatNumber,
+            Guid.NewGuid(), request.CompanyName, request.VatStatus, request.VatNumber, request.VatCategory,
             DateTimeOffset.UtcNow, request.TradingName, request.Address,
             request.BankName, request.BankAccountNumber, request.BankBranchCode);
 
@@ -47,6 +47,21 @@ public sealed class RegisterTenantService(
         }
 
         tenant.UpdateProfile(request.Address, request.BankName, request.BankAccountNumber, request.BankBranchCode);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+
+        return TenantMapper.ToResponse(tenant);
+    }
+
+    public async Task<TenantResponse?> ChangeVatCategoryAsync(
+        Guid tenantId, UpdateVatCategoryRequest request, CancellationToken cancellationToken)
+    {
+        var tenant = await tenantRepository.GetByIdAsync(tenantId, cancellationToken);
+        if (tenant is null)
+        {
+            return null;
+        }
+
+        tenant.ChangeVatCategory(request.VatCategory);
         await unitOfWork.SaveChangesAsync(cancellationToken);
 
         return TenantMapper.ToResponse(tenant);

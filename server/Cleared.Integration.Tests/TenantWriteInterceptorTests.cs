@@ -20,7 +20,7 @@ namespace Cleared.Integration.Tests;
 [Collection(ApiCollection.Name)]
 public class TenantWriteInterceptorTests(ClearedApiFactory factory)
 {
-    private static readonly Dictionary<string, Func<Guid, object>> Smuggled = new()
+    private static readonly Dictionary<string, Func<Guid, object>> _smuggled = new()
     {
         ["Customer"] = tenantId => Customer.Create(Guid.NewGuid(), tenantId, "Smuggled", DateTimeOffset.UtcNow),
         ["Invoice"] = tenantId => Invoice.CreateDraft(Guid.NewGuid(), tenantId, Guid.NewGuid(), DateTimeOffset.UtcNow),
@@ -33,7 +33,7 @@ public class TenantWriteInterceptorTests(ClearedApiFactory factory)
             Guid.NewGuid(), tenantId, Guid.NewGuid(), "Invoice", Guid.NewGuid(), "Smuggled", DateTimeOffset.UtcNow),
     };
 
-    public static IEnumerable<object[]> Kinds() => Smuggled.Keys.Select(kind => new object[] { kind });
+    public static IEnumerable<object[]> Kinds() => _smuggled.Keys.Select(kind => new object[] { kind });
 
     // The registration in Program.cs: the scoped context, the real HttpTenantContext, and a
     // request whose token names the intruder. A forgotten AddInterceptors fails here.
@@ -76,7 +76,7 @@ public class TenantWriteInterceptorTests(ClearedApiFactory factory)
     [MemberData(nameof(Kinds))]
     public async Task Saving_another_tenants_row_is_refused_for_every_filtered_type(string kind)
     {
-        var row = Smuggled[kind](Guid.NewGuid());
+        var row = _smuggled[kind](Guid.NewGuid());
         await using var dbContext = CreateContext(new FixedTenant(Guid.NewGuid()));
         dbContext.Add(row);
 
@@ -97,7 +97,7 @@ public class TenantWriteInterceptorTests(ClearedApiFactory factory)
             .Order()
             .ToList();
 
-        Assert.Equal(filtered, Smuggled.Keys.Order().ToList());
+        Assert.Equal(filtered, _smuggled.Keys.Order().ToList());
     }
 
     [Fact]
@@ -198,7 +198,7 @@ public class TenantWriteInterceptorTests(ClearedApiFactory factory)
     {
         await using var dbContext = CreateContext(new NoTenant());
         var tenant = Tenant.Register(
-            Guid.NewGuid(), $"No Scope Co {Guid.NewGuid():N}", VatStatus.NotRegistered, null, DateTimeOffset.UtcNow);
+            Guid.NewGuid(), $"No Scope Co {Guid.NewGuid():N}", VatStatus.NotRegistered, null, null, DateTimeOffset.UtcNow);
         var email = $"user-{Guid.NewGuid():N}@example.test";
         var user = new ApplicationUser
         {

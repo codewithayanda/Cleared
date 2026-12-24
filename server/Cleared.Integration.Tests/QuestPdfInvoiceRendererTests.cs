@@ -14,7 +14,7 @@ public class QuestPdfInvoiceRendererTests
         new(Guid.NewGuid(), Guid.NewGuid(), "Beta Co", "4987654321", null, "1 Main Road", null, IsArchived: false);
 
     private static readonly TenantResponse _tenant = new(
-        Guid.NewGuid(), "Acme Ltd", "Acme Trading", "Registered", "4123456789", "1 Acme Way",
+        Guid.NewGuid(), "Acme Ltd", "Acme Trading", "Registered", "4123456789", null, "1 Acme Way",
         "FNB", "62123456789", "250655");
 
     public QuestPdfInvoiceRendererTests() => QuestPDF.Settings.License = LicenseType.Community;

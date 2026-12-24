@@ -1,5 +1,7 @@
 export type VatStatus = 'Registered' | 'NotRegistered';
 
+export type VatCategory = 'A' | 'B';
+
 export interface RegisterTenantRequest {
   companyName: string;
   vatStatus: VatStatus;

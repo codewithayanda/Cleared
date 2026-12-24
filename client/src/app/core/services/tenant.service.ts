@@ -2,7 +2,11 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '@env';
-import { TenantResponse, UpdateTenantProfileRequest } from '@core/models/tenant.model';
+import {
+  TenantResponse,
+  UpdateTenantProfileRequest,
+  UpdateVatCategoryRequest,
+} from '@core/models/tenant.model';
 
 @Injectable({ providedIn: 'root' })
 export class TenantService {
@@ -15,5 +19,9 @@ export class TenantService {
 
   updateProfile(request: UpdateTenantProfileRequest): Observable<TenantResponse> {
     return this.http.put<TenantResponse>(`${this.baseUrl}/me`, request);
+  }
+
+  updateVatCategory(request: UpdateVatCategoryRequest): Observable<TenantResponse> {
+    return this.http.put<TenantResponse>(`${this.baseUrl}/me/vat-category`, request);
   }
 }

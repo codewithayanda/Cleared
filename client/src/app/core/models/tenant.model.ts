@@ -1,4 +1,4 @@
-import { VatStatus } from '@core/models/auth.model';
+import { VatCategory, VatStatus } from '@core/models/auth.model';
 
 export interface TenantResponse {
   id: string;
@@ -6,6 +6,7 @@ export interface TenantResponse {
   tradingName: string | null;
   vatStatus: VatStatus;
   vatNumber: string | null;
+  vatCategory: VatCategory | null;
   address: string | null;
   bankName: string | null;
   bankAccountNumber: string | null;
@@ -19,4 +20,8 @@ export interface UpdateTenantProfileRequest {
   bankName: string | null;
   bankAccountNumber: string | null;
   bankBranchCode: string | null;
+}
+
+export interface UpdateVatCategoryRequest {
+  vatCategory: VatCategory | null;
 }

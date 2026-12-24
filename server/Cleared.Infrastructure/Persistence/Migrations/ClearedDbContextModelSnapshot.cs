@@ -585,6 +585,10 @@ namespace Cleared.Infrastructure.Persistence.Migrations
                         .HasColumnType("character varying(200)")
                         .HasColumnName("trading_name");
 
+                    b.Property<string>("VatCategory")
+                        .HasColumnType("text")
+                        .HasColumnName("vat_category");
+
                     b.Property<string>("VatNumber")
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)")

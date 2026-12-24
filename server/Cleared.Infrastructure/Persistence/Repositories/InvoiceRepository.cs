@@ -31,4 +31,14 @@ public sealed class InvoiceRepository(ClearedDbContext dbContext) : IInvoiceRepo
             .OrderByDescending(i => i.CreatedAt)
             .ThenByDescending(i => i.Id)
             .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<Invoice>> ListIssuedBetweenAsync(
+        Guid tenantId, DateOnly from, DateOnly to, CancellationToken cancellationToken) =>
+        await dbContext.Invoices
+            .Include(i => i.Lines)
+            .Where(i => i.TenantId == tenantId
+                && i.Status != InvoiceStatus.Draft
+                && i.IssueDate >= from
+                && i.IssueDate <= to)
+            .ToListAsync(cancellationToken);
 }

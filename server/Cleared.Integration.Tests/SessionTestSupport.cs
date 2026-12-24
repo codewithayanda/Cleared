@@ -34,7 +34,7 @@ public static class SessionTestSupport
         using var response = await client.PostAsJsonAsync(
             "api/v1/auth/register",
             new RegisterRequest(
-                new RegisterTenantRequest($"Session Co {Guid.NewGuid():N}", VatStatus.NotRegistered, null, null),
+                new RegisterTenantRequest($"Session Co {Guid.NewGuid():N}", VatStatus.NotRegistered, null, null, null),
                 email,
                 StrongPassword),
             ApiJson.Options);
@@ -49,7 +49,7 @@ public static class SessionTestSupport
         client.PostAsJsonAsync(
             "api/v1/auth/register",
             new RegisterRequest(
-                new RegisterTenantRequest($"Session Co {Guid.NewGuid():N}", VatStatus.NotRegistered, null, null),
+                new RegisterTenantRequest($"Session Co {Guid.NewGuid():N}", VatStatus.NotRegistered, null, null, null),
                 $"session-{Guid.NewGuid():N}@example.test",
                 StrongPassword),
             ApiJson.Options);

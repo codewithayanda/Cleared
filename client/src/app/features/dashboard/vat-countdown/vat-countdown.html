@@ -1,0 +1,109 @@
+<section class="flex h-full flex-col rounded-xl border border-steel-200 bg-white p-6 shadow-sm">
+  <h2 class="text-xs font-medium tracking-wide text-steel-500 uppercase">Next VAT return</h2>
+
+  @if (loadError()) {
+    <p class="mt-4 text-sm text-steel-500">
+      Your VAT period could not be loaded. Try again shortly.
+    </p>
+  } @else if (!response()) {
+    <div class="mt-4 flex animate-pulse items-center gap-4" aria-hidden="true">
+      <div class="size-16 rounded-full bg-steel-100"></div>
+      <div class="flex-1 space-y-2">
+        <div class="h-3 w-2/3 rounded bg-steel-100"></div>
+        <div class="h-3 w-1/2 rounded bg-steel-100"></div>
+      </div>
+    </div>
+  } @else if (response()!.status === 'NotRegistered') {
+    <p class="mt-4 text-sm text-steel-600">
+      You are not registered for VAT, so there is no return to file.
+    </p>
+  } @else if (response()!.status === 'CategoryNotSet') {
+    <p class="mt-4 text-sm text-steel-600">
+      Choose your VAT category so Cleared can work out your period and due date.
+    </p>
+    <a
+      routerLink="/settings/company"
+      class="mt-auto inline-flex h-9 items-center justify-center rounded-md border border-steel-300 px-3 text-sm font-medium text-steel-800 hover:bg-steel-50"
+    >
+      Set VAT category
+    </a>
+  } @else if (period(); as period) {
+    <div class="mt-4 flex items-center gap-4">
+      <div
+        class="relative size-16 shrink-0"
+        role="img"
+        [attr.aria-label]="period.daysUntilDue + ' days until VAT is due'"
+      >
+        <svg viewBox="0 0 64 64" class="size-16 -rotate-90">
+          <circle
+            cx="32"
+            cy="32"
+            [attr.r]="ringRadius"
+            fill="none"
+            stroke-width="7"
+            class="stroke-steel-100"
+          />
+          <circle
+            cx="32"
+            cy="32"
+            [attr.r]="ringRadius"
+            fill="none"
+            stroke-width="7"
+            stroke-linecap="round"
+            [attr.stroke-dasharray]="ringLength"
+            [attr.stroke-dashoffset]="ringOffset()"
+            [class]="ringColour()"
+          />
+        </svg>
+        <div class="absolute inset-0 flex flex-col items-center justify-center leading-none">
+          <span class="text-base font-semibold text-steel-900 tabular-nums">{{
+            period.daysUntilDue
+          }}</span>
+          <span class="mt-0.5 text-[10px] text-steel-500">{{
+            period.daysUntilDue === 1 ? 'day' : 'days'
+          }}</span>
+        </div>
+      </div>
+
+      <div class="min-w-0">
+        <p class="text-sm font-semibold text-steel-900">
+          Due {{ period.dueDate | date: 'd MMM y' }}
+        </p>
+        <p class="mt-0.5 text-xs text-steel-500">
+          Period {{ period.start | date: 'd MMM' }} to
+          {{ period.end | date: 'd MMM' }}
+        </p>
+        <p class="text-xs text-steel-500">eFiling deadline, last business day</p>
+      </div>
+    </div>
+
+    <div class="mt-5 flex items-center justify-between rounded-lg bg-steel-50 px-4 py-3">
+      <span class="text-xs text-steel-500">Output tax so far</span>
+      <span class="text-sm font-semibold text-steel-900 tabular-nums">{{
+        period.outputTax | rand
+      }}</span>
+    </div>
+
+    <button
+      type="button"
+      disabled
+      title="The VAT summary is coming soon"
+      class="mt-4 inline-flex h-9 w-full cursor-not-allowed items-center justify-center gap-1.5 rounded-md border border-steel-300 text-sm font-medium text-steel-400"
+    >
+      Open VAT summary
+      <svg
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 20 20"
+        fill="currentColor"
+        class="size-4"
+        aria-hidden="true"
+      >
+        <path
+          fill-rule="evenodd"
+          d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z"
+          clip-rule="evenodd"
+        />
+      </svg>
+    </button>
+  }
+</section>

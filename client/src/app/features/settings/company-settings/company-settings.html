@@ -1,117 +1,329 @@
-<div class="mb-6">
-  <h1 class="text-2xl font-medium text-steel-900">Company settings</h1>
-  <p class="mt-1 text-sm text-steel-500">
-    These details appear on every tax invoice and credit note you issue.
-  </p>
-</div>
+<a
+  routerLink="/dashboard"
+  class="mb-4 inline-flex items-center gap-1 text-sm font-medium text-steel-500 hover:text-steel-900"
+>
+  <span aria-hidden="true">←</span> Back to dashboard
+</a>
 
-@if (loading()) {
-  <p class="text-sm text-steel-500">Loading…</p>
-} @else {
-  <div class="max-w-lg space-y-6">
-    <div class="rounded-lg border border-steel-200 bg-white p-6 shadow-sm">
-      <dl class="grid grid-cols-2 gap-4">
-        <div>
-          <dt class="text-xs font-medium uppercase tracking-wide text-steel-500">Company name</dt>
-          <dd class="mt-1 text-sm text-steel-900">{{ companyName() }}</dd>
-        </div>
-        <div>
-          <dt class="text-xs font-medium uppercase tracking-wide text-steel-500">VAT status</dt>
-          <dd class="mt-1 text-sm text-steel-900">
-            {{ vatStatus() === 'Registered' ? 'Registered' : 'Not registered' }}
-          </dd>
-        </div>
-        @if (vatNumber()) {
-          <div>
-            <dt class="text-xs font-medium uppercase tracking-wide text-steel-500">VAT number</dt>
-            <dd class="mt-1 text-sm text-steel-900">{{ vatNumber() }}</dd>
-          </div>
-        }
-      </dl>
-    </div>
+<h1 class="text-2xl font-semibold text-steel-900">Settings</h1>
 
-    <form
-      [formGroup]="form"
-      (ngSubmit)="submit()"
-      class="space-y-4 rounded-lg border border-steel-200 bg-white p-6 shadow-sm"
-    >
-      <div>
-        <label for="address" class="block text-sm font-medium text-steel-700"
-          >Business address</label
+<div class="mt-6 grid gap-8 lg:grid-cols-[12rem_1fr]">
+  <nav aria-label="Settings sections">
+    <ul class="space-y-1">
+      @for (section of sections; track section.label) {
+        <li>
+          @if (section.available) {
+            <a
+              routerLink="/settings/company"
+              aria-current="page"
+              class="block w-full rounded-md bg-white px-3 py-2 text-sm font-medium text-steel-900 ring-1 ring-steel-200"
+            >
+              {{ section.label }}
+            </a>
+          } @else {
+            <span
+              class="flex w-full items-center justify-between rounded-md px-3 py-2 text-sm text-steel-400"
+            >
+              {{ section.label }}
+              <span class="text-xs">Soon</span>
+            </span>
+          }
+        </li>
+      }
+    </ul>
+  </nav>
+
+  @if (loading()) {
+    <p class="text-sm text-steel-500">Loading…</p>
+  } @else {
+    <div class="grid gap-6 xl:grid-cols-[1fr_20rem]">
+      <form [formGroup]="form" (ngSubmit)="submit()" class="space-y-6">
+        <section
+          aria-labelledby="business-heading"
+          class="rounded-xl border border-steel-200 bg-white p-6"
         >
-        <textarea
-          id="address"
-          rows="2"
-          formControlName="address"
-          class="mt-1 block w-full rounded-md border border-steel-200 px-3 py-2 text-sm text-steel-900 shadow-sm focus:border-gold-500 focus:outline-none focus:ring-1 focus:ring-gold-500"
-        ></textarea>
-        <p class="mt-1 text-xs text-steel-500">
-          Required to issue a tax invoice. Issuing will be blocked until it's on file.
-        </p>
-      </div>
+          <h2 id="business-heading" class="text-base font-semibold text-steel-900">
+            Your business
+          </h2>
+          <p class="mt-1 text-sm text-steel-500">Printed at the top of every invoice.</p>
 
-      <div class="border-t border-steel-100 pt-4">
-        <h2 class="text-sm font-medium text-steel-800">Banking details</h2>
-        <p class="mt-1 text-xs text-steel-500">
-          Shown on invoices so customers know where to send an EFT payment.
-        </p>
-        @if (accounts.account()?.emailVerified === false) {
-          <p class="mt-2 rounded-md bg-gold-100 px-3 py-2 text-xs text-steel-800" role="note">
-            Confirm your email address to change banking details. We sent a link when you signed up,
-            and the notice at the top of the page can send another.
+          <dl class="mt-5 grid gap-4 sm:grid-cols-2">
+            <div>
+              <dt class="text-xs font-medium text-steel-500">Legal name</dt>
+              <dd class="mt-1 text-sm text-steel-900">{{ companyName() }}</dd>
+            </div>
+            <div>
+              <dt class="text-xs font-medium text-steel-500">Trading name</dt>
+              <dd class="mt-1 text-sm text-steel-900">{{ tradingName() || 'None' }}</dd>
+            </div>
+            <div>
+              <dt class="text-xs font-medium text-steel-500">Registered for VAT</dt>
+              <dd class="mt-1 text-sm text-steel-900">
+                @if (vatStatus() === 'Registered') {
+                  Yes
+                  <span class="block text-xs text-steel-500">Invoices become tax invoices</span>
+                } @else {
+                  No
+                }
+              </dd>
+            </div>
+            @if (vatNumber()) {
+              <div>
+                <dt class="text-xs font-medium text-steel-500">VAT number</dt>
+                <dd class="mt-1 font-mono text-sm text-steel-900 tabular-nums">
+                  {{ vatNumber() }}
+                </dd>
+              </div>
+            }
+          </dl>
+
+          @if (vatStatus() === 'Registered') {
+            <section aria-labelledby="vat-category-heading" class="mt-5">
+              <h3 id="vat-category-heading" class="text-xs font-medium text-steel-500">
+                VAT period
+              </h3>
+
+              @if (storedVatCategory() && !changingVatCategory()) {
+                <div
+                  class="mt-1 flex items-center justify-between rounded-md bg-steel-50 px-3 py-2 text-sm text-steel-500"
+                >
+                  <span class="inline-flex items-center gap-2">
+                    <span aria-hidden="true">🔒</span>
+                    Category {{ storedVatCategory() }} · Set by SARS
+                  </span>
+                  <button
+                    type="button"
+                    (click)="startChangingVatCategory()"
+                    class="text-sm font-medium text-gold-700 hover:underline"
+                  >
+                    Change
+                  </button>
+                </div>
+              } @else {
+                <p class="mt-1 text-xs text-steel-500">
+                  Your VAT category is on your VAT registration notice and on eFiling.
+                </p>
+                <fieldset class="mt-2">
+                  <legend class="sr-only">VAT category</legend>
+                  <div class="grid gap-2 sm:grid-cols-2">
+                    @for (option of vatCategoryOptions; track option.value) {
+                      <label
+                        [for]="'vatCategory-' + option.value"
+                        class="cursor-pointer rounded-md border border-steel-200 px-3 py-2 has-checked:border-gold-600 has-checked:bg-gold-100"
+                      >
+                        <input
+                          type="radio"
+                          class="sr-only"
+                          [id]="'vatCategory-' + option.value"
+                          [value]="option.value"
+                          [formControl]="vatCategory"
+                        />
+                        <span class="block text-sm font-medium text-steel-900">
+                          Category {{ option.value }}
+                        </span>
+                        <span class="block text-xs text-steel-500">{{ option.hint }}</span>
+                      </label>
+                    }
+                  </div>
+                </fieldset>
+                <div class="mt-3 flex items-center gap-3">
+                  <button
+                    type="button"
+                    (click)="saveVatCategory()"
+                    [disabled]="savingVatCategory() || !vatCategory.value"
+                    class="rounded-md bg-steel-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-steel-800 disabled:opacity-50"
+                  >
+                    {{ savingVatCategory() ? 'Saving…' : 'Save VAT period' }}
+                  </button>
+                  @if (changingVatCategory()) {
+                    <button
+                      type="button"
+                      (click)="cancelChangingVatCategory()"
+                      class="text-sm font-medium text-steel-500 hover:text-steel-900"
+                    >
+                      Cancel
+                    </button>
+                  }
+                </div>
+              }
+
+              @if (vatCategorySaved()) {
+                <p class="mt-2 text-xs text-status-paid" role="status">Saved.</p>
+              }
+              @if (vatCategoryError()) {
+                <p class="mt-2 text-xs text-status-overdue" role="alert">
+                  {{ vatCategoryError() }}
+                </p>
+              }
+            </section>
+          }
+
+          <div class="mt-5">
+            <label for="address" class="text-xs font-medium text-steel-500">Street address</label>
+            <textarea
+              id="address"
+              formControlName="address"
+              rows="3"
+              class="mt-1 block w-full rounded-md border border-steel-200 px-3 py-2 text-sm text-steel-900 focus:border-gold-600 focus:outline-none"
+            ></textarea>
+            <p class="mt-1 text-xs text-steel-500">
+              Required to issue a tax invoice. Issuing will be blocked until it's on file.
+            </p>
+          </div>
+        </section>
+
+        <section
+          aria-labelledby="banking-heading"
+          class="rounded-xl border border-steel-200 bg-white p-6"
+          [class.opacity-70]="bankingLocked()"
+        >
+          <h2 id="banking-heading" class="text-base font-semibold text-steel-900">Banking</h2>
+          <p class="mt-1 text-sm text-steel-500">Printed under "How to pay".</p>
+
+          @if (bankingLocked()) {
+            <p class="mt-3 inline-flex items-start gap-2 text-xs text-steel-500">
+              <span aria-hidden="true">🔒</span>
+              Locked. Confirm your email address to change banking details. This protects your
+              customers from payment fraud.
+            </p>
+          }
+
+          <div class="mt-5 grid gap-4 sm:grid-cols-2">
+            <div class="sm:col-span-2">
+              <label for="bankName" class="text-xs font-medium text-steel-500">Bank</label>
+              <input
+                id="bankName"
+                formControlName="bankName"
+                class="mt-1 block w-full rounded-md border border-steel-200 px-3 py-2 text-sm text-steel-900 focus:border-gold-600 focus:outline-none disabled:bg-steel-50"
+              />
+            </div>
+
+            <div>
+              <label
+                [attr.for]="
+                  maskedAccountNumber() && !changingAccountNumber() ? null : 'bankAccountNumber'
+                "
+                class="text-xs font-medium text-steel-500"
+              >
+                Account number
+              </label>
+              @if (maskedAccountNumber() && !changingAccountNumber()) {
+                <div
+                  class="mt-1 flex items-center justify-between rounded-md border border-steel-200 px-3 py-2"
+                >
+                  <span class="font-mono text-sm text-steel-900 tabular-nums">
+                    {{ maskedAccountNumber() }}
+                  </span>
+                  <button
+                    type="button"
+                    (click)="changingAccountNumber.set(true)"
+                    [disabled]="bankingLocked()"
+                    class="text-sm font-medium text-gold-700 hover:underline disabled:no-underline"
+                  >
+                    Change
+                  </button>
+                </div>
+              } @else {
+                <input
+                  id="bankAccountNumber"
+                  formControlName="bankAccountNumber"
+                  inputmode="numeric"
+                  autocomplete="off"
+                  class="mt-1 block w-full rounded-md border border-steel-200 px-3 py-2 font-mono text-sm text-steel-900 tabular-nums focus:border-gold-600 focus:outline-none disabled:bg-steel-50"
+                />
+              }
+            </div>
+
+            <div>
+              <label for="bankBranchCode" class="text-xs font-medium text-steel-500">
+                Branch code
+              </label>
+              <input
+                id="bankBranchCode"
+                formControlName="bankBranchCode"
+                inputmode="numeric"
+                class="mt-1 block w-full rounded-md border border-steel-200 px-3 py-2 font-mono text-sm text-steel-900 tabular-nums focus:border-gold-600 focus:outline-none disabled:bg-steel-50"
+              />
+            </div>
+          </div>
+        </section>
+
+        <div
+          class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-steel-200 bg-white px-4 py-3"
+        >
+          <p class="inline-flex items-center gap-2 text-sm text-steel-700">
+            @if (unsavedChanges() > 0) {
+              <span class="size-2 rounded-full bg-gold-600" aria-hidden="true"></span>
+              {{ unsavedChanges() }} unsaved {{ unsavedChanges() === 1 ? 'change' : 'changes' }}
+            } @else if (saved()) {
+              <span class="text-status-paid" role="status">Saved.</span>
+            } @else {
+              <span class="text-steel-500">All changes saved</span>
+            }
           </p>
-        }
-
-        <div class="mt-3 grid grid-cols-2 gap-4">
-          <div class="col-span-2">
-            <label for="bankName" class="block text-sm font-medium text-steel-700">Bank name</label>
-            <input
-              id="bankName"
-              type="text"
-              formControlName="bankName"
-              class="mt-1 block w-full rounded-md border border-steel-200 px-3 py-2 text-sm text-steel-900 shadow-sm focus:border-gold-500 focus:outline-none focus:ring-1 focus:ring-gold-500"
-            />
-          </div>
-          <div>
-            <label for="bankAccountNumber" class="block text-sm font-medium text-steel-700"
-              >Account number</label
+          <div class="flex items-center gap-3">
+            @if (unsavedChanges() > 0) {
+              <button
+                type="button"
+                (click)="discard()"
+                class="text-sm font-medium text-steel-500 hover:text-steel-900"
+              >
+                Discard
+              </button>
+            }
+            <button
+              type="submit"
+              [disabled]="saving() || unsavedChanges() === 0"
+              class="rounded-md bg-steel-900 px-4 py-2 text-sm font-medium text-white hover:bg-steel-800 disabled:opacity-50"
             >
-            <input
-              id="bankAccountNumber"
-              type="text"
-              formControlName="bankAccountNumber"
-              class="mt-1 block w-full rounded-md border border-steel-200 px-3 py-2 text-sm text-steel-900 shadow-sm focus:border-gold-500 focus:outline-none focus:ring-1 focus:ring-gold-500"
-            />
-          </div>
-          <div>
-            <label for="bankBranchCode" class="block text-sm font-medium text-steel-700"
-              >Branch code</label
-            >
-            <input
-              id="bankBranchCode"
-              type="text"
-              formControlName="bankBranchCode"
-              class="mt-1 block w-full rounded-md border border-steel-200 px-3 py-2 text-sm text-steel-900 shadow-sm focus:border-gold-500 focus:outline-none focus:ring-1 focus:ring-gold-500"
-            />
+              {{ saving() ? 'Saving…' : 'Save changes' }}
+            </button>
           </div>
         </div>
-      </div>
 
-      <div class="flex items-center gap-3 pt-2">
-        <button
-          type="submit"
-          [disabled]="saving()"
-          class="rounded-md bg-gold-600 px-4 py-2 text-sm font-medium text-white shadow-sm transition-colors hover:bg-gold-700 disabled:opacity-60"
-        >
-          {{ saving() ? 'Saving…' : 'Save changes' }}
-        </button>
-        @if (saved()) {
-          <span class="text-sm font-medium text-status-paid">Saved.</span>
-        }
         @if (errorMessage()) {
-          <span class="text-sm text-status-overdue" role="alert">{{ errorMessage() }}</span>
+          <p class="text-sm text-status-overdue" role="alert">{{ errorMessage() }}</p>
         }
-      </div>
-    </form>
-  </div>
-}
+      </form>
+
+      <aside
+        aria-labelledby="preview-heading"
+        class="h-fit rounded-xl bg-steel-50 p-3 xl:sticky xl:top-6"
+      >
+        <h2
+          id="preview-heading"
+          class="px-1 text-xs font-semibold tracking-wide text-steel-500 uppercase"
+        >
+          How the PDF will look
+        </h2>
+        <div class="mt-2 rounded-lg bg-white p-4 text-xs text-steel-700 shadow-sm">
+          <p class="text-sm font-semibold text-steel-900">{{ tradingName() || companyName() }}</p>
+          @if (previewAddress()) {
+            <p class="mt-1">{{ previewAddress() }}</p>
+          }
+          @if (vatNumber()) {
+            <p class="mt-1 font-mono tabular-nums">VAT {{ vatNumber() }}</p>
+          }
+
+          <p class="mt-4 font-semibold tracking-wide text-steel-500 uppercase">How to pay</p>
+          @if (current().bankName || current().bankAccountNumber) {
+            <p class="mt-1">{{ current().bankName || 'Bank not set' }}</p>
+            <p class="mt-1 font-mono tabular-nums">
+              {{ previewAccountNumber() || 'Account not set' }}
+              @if (current().bankBranchCode) {
+                · {{ current().bankBranchCode }}
+              }
+            </p>
+          } @else {
+            <p class="mt-1 text-steel-400">
+              Add your banking details so customers know how to pay.
+            </p>
+          }
+        </div>
+        <p class="mt-2 px-1 text-xs text-steel-500">
+          Updates as you type. The PDF shows the full account number.
+        </p>
+      </aside>
+    </div>
+  }
+</div>

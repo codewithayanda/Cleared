@@ -80,7 +80,7 @@ public class RegistrationTests(ClearedApiFactory factory)
     [Fact]
     public async Task The_standalone_tenant_endpoint_no_longer_exists()
     {
-        var company = new RegisterTenantRequest("Sneaky Co", VatStatus.NotRegistered, null, null);
+        var company = new RegisterTenantRequest("Sneaky Co", VatStatus.NotRegistered, null, null, null);
 
         // Default deny answers an anonymous caller with 401 before routing says anything.
         using var anonymous = factory.CreateAnonymousClient();
@@ -191,7 +191,7 @@ public class RegistrationTests(ClearedApiFactory factory)
     private static string NewEmail() => $"owner-{Guid.NewGuid():N}@example.test";
 
     private static RegisterRequest Registration(string company, string email, string password) =>
-        new(new RegisterTenantRequest(company, VatStatus.NotRegistered, null, null), email, password);
+        new(new RegisterTenantRequest(company, VatStatus.NotRegistered, null, null, null), email, password);
 
     private async Task<bool> CompanyExistsAsync(string companyName)
     {

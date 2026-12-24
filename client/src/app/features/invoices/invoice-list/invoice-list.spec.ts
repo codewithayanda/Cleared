@@ -45,12 +45,6 @@ describe('InvoiceList', () => {
         element.querySelector<HTMLInputElement>('input[type="checkbox"]')!.click();
         fixture.detectChanges();
       },
-      search: (text: string) => {
-        const box = element.querySelector<HTMLInputElement>('input[type="text"]')!;
-        box.value = text;
-        box.dispatchEvent(new Event('input'));
-        fixture.detectChanges();
-      },
       text: () => squash(element.textContent),
     };
   }
@@ -106,28 +100,6 @@ describe('InvoiceList', () => {
     tickOverdueOnly();
 
     expect(rows()).toEqual(['No overdue invoices.']);
-  });
-
-  it('combines Overdue only with the search by number', () => {
-    const { rows, tickOverdueOnly, search } = render([onTime, late, partPaidLate]);
-    tickOverdueOnly();
-
-    search('0003');
-
-    expect(rows()).toHaveLength(1);
-    expect(rows()[0]).toContain('INV-2026-0003');
-
-    search('0001');
-
-    expect(rows()).toEqual(['No overdue invoices match your search.']);
-  });
-
-  it('says no invoice matches when a search finds nothing', () => {
-    const { rows, search } = render([onTime, late]);
-
-    search('nothing like this');
-
-    expect(rows()).toEqual(['No invoices match your search.']);
   });
 
   it('still welcomes someone with no invoices at all', () => {

@@ -15,4 +15,11 @@ public sealed class CreditNoteRepository(ClearedDbContext dbContext) : ICreditNo
             .Include(cn => cn.Lines)
             .Where(cn => cn.TenantId == tenantId && cn.InvoiceId == invoiceId)
             .ToListAsync(cancellationToken);
+
+    public async Task<IReadOnlyList<CreditNote>> ListIssuedBetweenAsync(
+        Guid tenantId, DateOnly from, DateOnly to, CancellationToken cancellationToken) =>
+        await dbContext.CreditNotes
+            .Include(cn => cn.Lines)
+            .Where(cn => cn.TenantId == tenantId && cn.IssueDate >= from && cn.IssueDate <= to)
+            .ToListAsync(cancellationToken);
 }

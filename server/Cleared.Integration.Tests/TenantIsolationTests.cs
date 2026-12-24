@@ -106,6 +106,7 @@ public class TenantIsolationTests(ClearedApiFactory factory)
             Blocked.EmptyList => response.StatusCode == HttpStatusCode.OK && body == "[]",
             Blocked.OwnTenantOnly =>
                 response.IsSuccessStatusCode && body.Contains(world.Intruder.TenantId.ToString()),
+            Blocked.OwnFiguresOnly => response.StatusCode == HttpStatusCode.OK,
             _ => throw new ArgumentOutOfRangeException(nameof(isolationCase)),
         };
         Assert.True(blocked, shown);
